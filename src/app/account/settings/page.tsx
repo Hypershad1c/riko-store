@@ -1,0 +1,13 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Role } from "@prisma/client";
+import { currentUser } from "@/lib/auth";
+import { getStoreSettings } from "@/lib/settings";
+import { StoreHeader } from "@/components/storefront";
+import { AccountDeletionForm } from "@/components/account-extras";
+
+export default async function AccountSettingsPage() {
+  const user = await currentUser(); if (!user) redirect("/login"); if (user.role !== Role.CLIENT) redirect("/dashboard");
+  const settings = await getStoreSettings();
+  return <main className="min-h-screen bg-[var(--background)]"><StoreHeader storeName={settings.storeName}/><div className="mx-auto max-w-3xl px-5 py-10"><Link href="/account" className="text-sm text-[var(--color-primary)]">← Account</Link><h1 className="mt-4 text-3xl font-bold text-[var(--color-ink)]">Account and data</h1><section className="mt-7 rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-6"><h2 className="font-semibold">Personal information</h2><dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-xs text-[var(--color-muted)]">Name</dt><dd className="mt-1 font-medium">{user.name || "Not set"}</dd></div><div><dt className="text-xs text-[var(--color-muted)]">Email</dt><dd className="mt-1 font-medium">{user.email}</dd></div><div><dt className="text-xs text-[var(--color-muted)]">Joined</dt><dd className="mt-1 font-medium">{user.createdAt.toLocaleDateString()}</dd></div><div><dt className="text-xs text-[var(--color-muted)]">Email status</dt><dd className="mt-1 font-medium">{user.emailVerifiedAt ? "Verified" : "Not verified"}</dd></div></dl></section><section className="mt-4 rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-6"><h2 className="font-semibold">Download your data</h2><p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">Get a JSON copy of your profile, orders, order conversations, reviews, wishlist, and coupon redemptions.</p><a href="/api/account/export" className="mt-4 inline-flex rounded-xl border border-[var(--color-border)]/40 px-4 py-2.5 text-sm font-semibold">Download account data (JSON)</a></section><section className="mt-4 rounded-2xl border border-red-200 bg-[var(--surface)] p-6"><h2 className="font-semibold text-red-800">Delete account</h2><p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">This permanently removes your login, profile, wishlist, and reviews. Past orders remain for store records with customer details and project requirements anonymized. Download your export first if you want a copy.</p><AccountDeletionForm/></section></div></main>;
+}
