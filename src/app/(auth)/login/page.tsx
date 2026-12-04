@@ -1,2 +1,5 @@
 import { AuthForm } from "@/components/auth-form";
-export default function Page() { return <AuthForm kind="login" />; }
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = await searchParams;
+  return <AuthForm kind="login" redirectTo={next}/>;
+}

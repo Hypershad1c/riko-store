@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { Role, User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { hashSessionToken, randomToken } from "@/lib/security";
+import { databaseIsConfigured } from "@/lib/database";
 
 const COOKIE = "digital_service_session";
 const SESSION_DAYS = 14;
@@ -30,6 +31,7 @@ export async function destroySession() {
 export async function currentUser(): Promise<Omit<User, "passwordHash"> | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
+  if (!databaseIsConfigured()) return null;
   try {
     const session = await prisma.session.findUnique({
       where: { tokenHash: hashSessionToken(token) },

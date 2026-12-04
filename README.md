@@ -79,3 +79,7 @@ For a disposable local database, `npm run db:push` syncs the schema directly. Us
 - Store settings with default brand palette and CSS variables loaded on each request.
 - `.env.example`, Prisma migrations, and an environment-driven superadmin seed.
 - Seller and admin dashboard at `/dashboard` for product image upload, catalog management, coupons, role controls, and live store settings. Only superadmins can open `/dashboard/logs`.
+- Storefront at `/services` with search, category and price filters, service detail pages, a browser-persisted bag, database-priced coupon quoting, and cash-only checkout. Orders are created as `NOT_CONFIRMED` and unpaid; checkout never collects online payment.
+- Checkout ignores client-supplied prices, snapshots current product names/prices/delivery estimates and currency, checks coupon expiry/use rules inside a serializable transaction, and writes its order and coupon-redemption audit entries with the transaction.
+
+When `.env` still contains the example database URL, public pages render an empty catalog preview without waiting for a database connection. Set a real PostgreSQL URL and apply migrations to browse products or place orders.

@@ -12,7 +12,7 @@ const copy: Record<AuthKind, { title: string; intro: string; endpoint: string; b
   reset: { title: "Choose a new password", intro: "Use at least 12 characters for your new password.", endpoint: "/api/auth/reset-password", button: "Update password" },
 };
 
-export function AuthForm({ kind, token }: { kind: AuthKind; token?: string }) {
+export function AuthForm({ kind, token, redirectTo }: { kind: AuthKind; token?: string; redirectTo?: string }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -38,7 +38,7 @@ export function AuthForm({ kind, token }: { kind: AuthKind; token?: string }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Unable to complete this request.");
       setMessage(result.message ?? "Done.");
-      if (kind === "login") router.push("/");
+      if (kind === "login") router.push(redirectTo?.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/");
       if (kind === "reset") window.setTimeout(() => router.push("/login"), 1200);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to complete this request.");

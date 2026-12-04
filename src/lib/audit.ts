@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import { Prisma, Role, type Prisma as PrismaTypes } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requestMeta } from "@/lib/security";
 
@@ -12,13 +12,14 @@ type AuditInput = {
   after?: unknown;
 };
 
-export async function writeAudit(request: Request, input: AuditInput) {
+export async function writeAudit(request: Request, input: AuditInput, db: Pick<PrismaTypes.TransactionClient, "auditLog"> = prisma) {
   const meta = requestMeta(request);
-  await prisma.auditLog.create({
+  const json = (value: unknown) => value === undefined ? undefined : value === null ? Prisma.JsonNull : JSON.parse(JSON.stringify(value));
+  await db.auditLog.create({
     data: {
       ...input,
-      before: input.before === undefined ? undefined : JSON.parse(JSON.stringify(input.before)),
-      after: input.after === undefined ? undefined : JSON.parse(JSON.stringify(input.after)),
+      before: json(input.before),
+      after: json(input.after),
       ...meta,
     },
   });

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { CSSProperties } from "react";
+import { databaseIsConfigured } from "@/lib/database";
 
 export const defaultSettings = {
   storeName: "Studio",
@@ -15,6 +16,7 @@ export const defaultSettings = {
 const colorPattern = /^#[\da-f]{6}$/i;
 
 export async function getStoreSettings() {
+  if (!databaseIsConfigured()) return defaultSettings;
   try {
     const settings = await prisma.storeSettings.findUnique({ where: { id: "store" } });
     if (!settings) return defaultSettings;
