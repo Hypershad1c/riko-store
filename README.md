@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Digital services store
 
-## Getting Started
+A Next.js App Router foundation for a cash-only digital services shop. PostgreSQL is accessed only through Prisma using `DATABASE_URL`, so the hosted database can be changed without changing application code. Online payment providers are intentionally not included.
 
-First, run the development server:
+## Requirements
+
+- Node.js 20.9 or newer
+- npm
+- A PostgreSQL database (Supabase works)
+- A Resend account and verified sender for email flows
+
+## Local setup
+
+1. Copy `.env.example` to `.env` and fill in `DATABASE_URL`, `APP_URL`, `SESSION_SECRET`, `RESEND_API_KEY`, and `EMAIL_FROM`. `SESSION_SECRET` should be a random value with at least 32 characters. The Cloudinary values are used by later image and delivery features.
+2. Set `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` (12+ characters), and optionally `SUPERADMIN_NAME` for the initial administrator.
+3. Install packages and generate the Prisma client:
+
+   ```bash
+   npm install
+   npm run db:generate
+   ```
+
+4. Apply database migrations and create the first superadmin:
+
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
+
+   Seeding refuses to promote an existing non-superadmin account. The seed also inserts default store settings.
+
+5. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open <http://localhost:3000>. Register a client account to receive an email verification link. The local reset and verification links use `APP_URL`.
+
+## Useful commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev          # development server
+npm run build        # generate Prisma client and build for production
+npm run start        # serve the production build
+npm run lint         # ESLint
+npm run db:generate  # generate Prisma client
+npm run db:migrate   # apply committed migrations
+npm run db:seed      # create the initial superadmin and default settings
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For a disposable local database, `npm run db:push` syncs the schema directly. Use migrations for shared or production databases.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase and Vercel deployment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a Supabase PostgreSQL project and copy its connection string into `DATABASE_URL`. Use the connection string suitable for the environment (pooled for application traffic; direct connection for schema migration if your Supabase settings provide both).
+2. Create a Vercel project from this Git repository. Set the environment variables from `.env.example` for Preview and Production. Use the public deployed origin for `APP_URL`, and set `SESSION_SECRET` to a strong unique random value.
+3. Before the first deployment, apply migrations against the production database from a trusted local environment with production `DATABASE_URL`:
 
-## Learn More
+   ```bash
+   npm run db:migrate
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+4. Seed the first superadmin once with the production database URL and the `SUPERADMIN_*` variables set:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm run db:seed
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. Deploy through Vercel. The build script generates Prisma Client before running `next build`. Do not put secrets in `NEXT_PUBLIC_*` variables.
 
-## Deploy on Vercel
+## Foundation included
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Four roles and server-side role utilities, including the admin role-change boundary.
+- Hashed passwords, email verification, password-reset tokens, HTTP-only secure session cookies, same-origin checks, and database-backed login/reset rate limits.
+- Resend delivery integration and action-link helpers.
+- Prisma models for users, sessions, catalog, coupons, orders, messages, reviews, wishlists, settings, and audit history.
+- Audit event writer that records actor, role, snapshots, forwarded IP, user agent, and time. PostgreSQL trigger blocks audit-log updates and deletes.
+- Store settings with default brand palette and CSS variables loaded on each request.
+- `.env.example`, Prisma migrations, and an environment-driven superadmin seed.

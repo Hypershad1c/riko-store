@@ -1,69 +1,12 @@
-import Image from "next/image";
+import Link from "next/link";
+import { currentUser } from "@/lib/auth";
+import { getStoreSettings } from "@/lib/settings";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+export default async function Home() {
+  const [user, settings] = await Promise.all([currentUser(), getStoreSettings()]);
+  return <main className="min-h-screen bg-[var(--background)]">
+    <header className="bg-[var(--color-dark)] text-white"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5"><Link className="text-lg font-bold tracking-tight" href="/">{settings.storeName}</Link><nav className="flex items-center gap-3 text-sm"><Link className="rounded-lg px-3 py-2 text-white/80 hover:text-white" href="/login">{user ? "Account" : "Sign in"}</Link>{!user && <Link className="rounded-lg bg-white px-4 py-2 font-semibold text-[var(--color-dark)]" href="/register">Get started</Link>}</nav></div></header>
+    <section className="mx-auto grid max-w-6xl gap-12 px-5 py-24 md:grid-cols-[1.1fr_.9fr] md:items-center md:py-32"><div><p className="text-sm font-bold uppercase tracking-[.2em] text-[var(--color-primary)]">Digital services, made simple</p><h1 className="mt-5 max-w-2xl text-5xl font-bold leading-[1.08] tracking-tight text-[var(--color-ink)] sm:text-6xl">Great work, delivered with care.</h1><p className="mt-6 max-w-xl text-lg leading-8 text-[var(--color-muted)]">Find a trusted expert service, place your order, and keep every detail in one secure place.</p><div className="mt-9 flex flex-wrap gap-3"><Link href="/register" className="rounded-xl bg-[var(--color-primary)] px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-900/15 transition hover:bg-[var(--color-primary-hover)]">Explore services <span aria-hidden>→</span></Link><Link href="/login" className="rounded-xl border border-[var(--color-border)]/50 px-6 py-3.5 font-semibold text-[var(--color-ink)]">Sign in</Link></div><div className="mt-12 flex gap-8 text-sm text-[var(--color-muted)]"><span><b className="text-[var(--color-ink)]">Clear</b><br/>pricing upfront</span><span><b className="text-[var(--color-ink)]">Human</b><br/>support throughout</span><span><b className="text-[var(--color-ink)]">Secure</b><br/>order tracking</span></div></div><div className="relative mx-auto w-full max-w-md"><div className="absolute -inset-5 rounded-[2.5rem] bg-blue-500/10 blur-2xl"/><div className="relative rounded-[2rem] border border-[var(--color-border)]/25 bg-[var(--surface)] p-7 shadow-2xl shadow-slate-900/10"><div className="flex items-center justify-between"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-800 dark:bg-blue-950 dark:text-blue-200">How it works</span><span className="text-2xl text-[var(--color-primary)]">✦</span></div><div className="mt-8 space-y-6">{[["01", "Choose a service", "Browse clear scopes and delivery estimates."], ["02", "Place your order", "Tell us what you need and pay cash."], ["03", "Get it delivered", "Track progress and receive your finished files."]].map(([number, title, description]) => <div key={number} className="flex gap-4"><span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-sm font-bold text-[var(--color-primary)] dark:bg-blue-950">{number}</span><div><h2 className="font-semibold text-[var(--color-ink)]">{title}</h2><p className="mt-1 text-sm leading-6 text-[var(--color-muted)]">{description}</p></div></div>)}</div></div></div></section>
+    <footer className="border-t border-[var(--color-border)]/20 bg-[var(--color-dark)] text-white/70"><div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between"><span className="font-semibold text-white">{settings.storeName}</span><span>Thoughtful digital services, from first click to final delivery.</span><span>© {new Date().getFullYear()} {settings.storeName}</span></div></footer>
+  </main>;
 }
