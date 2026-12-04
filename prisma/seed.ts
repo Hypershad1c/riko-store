@@ -1,4 +1,4 @@
-import { PrismaClient, Role } from "@prisma/client";
+import { Prisma, PrismaClient, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
@@ -15,13 +15,16 @@ async function main() {
     throw new Error(`Refusing to promote an existing ${existing.role} account. Choose an unused SUPERADMIN_EMAIL.`);
   }
   if (!existing) {
-    await prisma.user.create({ data: {
+    const user = await prisma.user.create({ data: {
       email,
       name: process.env.SUPERADMIN_NAME?.trim() || "Store Owner",
       passwordHash,
       role: Role.SUPERADMIN,
       emailVerifiedAt: new Date(),
     } });
+    await prisma.auditLog.create({
+      data: { userId: user.id, role: user.role, action: "seed.superadmin.create", entityType: "user", entityId: user.id, before: Prisma.JsonNull, after: { email }, ipAddress: "seed", userAgent: "prisma-seed" },
+    });
   }
   await prisma.storeSettings.upsert({ where: { id: "store" }, update: {}, create: { id: "store" } });
   console.info(`Superadmin is ready: ${email}`);

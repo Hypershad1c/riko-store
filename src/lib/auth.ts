@@ -30,15 +30,19 @@ export async function destroySession() {
 export async function currentUser(): Promise<Omit<User, "passwordHash"> | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  const session = await prisma.session.findUnique({
-    where: { tokenHash: hashSessionToken(token) },
-    include: { user: { omit: { passwordHash: true } } },
-  });
-  if (!session || session.expiresAt <= new Date() || session.user.disabledAt) {
-    if (session) await prisma.session.delete({ where: { id: session.id } });
+  try {
+    const session = await prisma.session.findUnique({
+      where: { tokenHash: hashSessionToken(token) },
+      include: { user: { omit: { passwordHash: true } } },
+    });
+    if (!session || session.expiresAt <= new Date() || session.user.disabledAt) {
+      if (session) await prisma.session.delete({ where: { id: session.id } });
+      return null;
+    }
+    return session.user;
+  } catch {
     return null;
   }
-  return session.user;
 }
 
 const rank: Record<Role, number> = { CLIENT: 0, SELLER: 1, ADMIN: 2, SUPERADMIN: 3 };

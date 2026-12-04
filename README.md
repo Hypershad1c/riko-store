@@ -78,3 +78,4 @@ For a disposable local database, `npm run db:push` syncs the schema directly. Us
 - Audit event writer that records actor, role, snapshots, forwarded IP, user agent, and time. PostgreSQL trigger blocks audit-log updates and deletes.
 - Store settings with default brand palette and CSS variables loaded on each request.
 - `.env.example`, Prisma migrations, and an environment-driven superadmin seed.
+- Seller and admin dashboard at `/dashboard` for product image upload, catalog management, coupons, role controls, and live store settings. Only superadmins can open `/dashboard/logs`.
