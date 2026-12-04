@@ -44,6 +44,7 @@ npm run dev          # development server
 npm run build        # generate Prisma client and build for production
 npm run start        # serve the production build
 npm run lint         # ESLint
+npm test             # permission and append-only audit contract tests
 npm run db:generate  # generate Prisma client
 npm run db:migrate   # apply committed migrations
 npm run db:seed      # create the initial superadmin and default settings
@@ -90,3 +91,7 @@ For a disposable local database, `npm run db:push` syncs the schema directly. Us
 - The `20261206000000_account_extras` migration makes order-message authors and coupon-redemption users nullable so account deletion can preserve those historical records.
 
 When `.env` still contains the example database URL, public pages render an empty catalog preview without waiting for a database connection. Set a real PostgreSQL URL and apply migrations to browse products or place orders.
+
+## Security review and deployment readiness
+
+See [SECURITY_REVIEW.md](./SECURITY_REVIEW.md) for the Phase 6 findings, deployment prerequisites, and checks. Vercel deployment requires a project linked to this repository and configured Preview/Production secrets; apply database migrations and seed the first superadmin before serving real orders.
