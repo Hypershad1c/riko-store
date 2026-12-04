@@ -81,5 +81,8 @@ For a disposable local database, `npm run db:push` syncs the schema directly. Us
 - Seller and admin dashboard at `/dashboard` for product image upload, catalog management, coupons, role controls, and live store settings. Only superadmins can open `/dashboard/logs`.
 - Storefront at `/services` with search, category and price filters, service detail pages, a browser-persisted bag, database-priced coupon quoting, and cash-only checkout. Orders are created as `NOT_CONFIRMED` and unpaid; checkout never collects online payment.
 - Checkout ignores client-supplied prices, snapshots current product names/prices/delivery estimates and currency, checks coupon expiry/use rules inside a serializable transaction, and writes its order and coupon-redemption audit entries with the transaction.
+- Customer accounts show owned order history and details, support cancellation only while an order is `NOT_CONFIRMED`, allow a fresh-price reorder into the bag, and provide a generated PDF invoice.
+- Sellers, admins, and superadmins can see all orders and customer details, set order status, separately mark cash as paid, and attach delivered files. Delivered files are stored as authenticated Cloudinary assets and are only served to the purchasing client or staff after a server-side ownership check; download links expire after five minutes.
+- Status changes send order emails through Resend when configured. File uploads are limited to 50 MB. The `20261205000000_order_delivery` migration adds private delivery file records.
 
 When `.env` still contains the example database URL, public pages render an empty catalog preview without waiting for a database connection. Set a real PostgreSQL URL and apply migrations to browse products or place orders.

@@ -279,19 +279,35 @@ model Order {
 }
 
 model OrderItem {
-  id                    String   @id @default(cuid())
+  id                    String          @id @default(cuid())
   orderId               String
   productId             String?
   productName           String
-  unitPrice             Decimal  @db.Decimal(12, 2)
-  quantity              Int      @default(1)
+  unitPrice             Decimal         @db.Decimal(12, 2)
+  quantity              Int             @default(1)
   deliveryDays          Int
   deliveredFilePublicId String?
-  order                 Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product               Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  order                 Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product               Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   reviews               Review[]
+  deliveredFiles        DeliveredFile[]
 
   @@map("order_items")
+}
+
+model DeliveredFile {
+  id           String    @id @default(cuid())
+  orderItemId  String
+  publicId     String    @unique
+  originalName String
+  format       String
+  mimeType     String
+  sizeBytes    Int
+  createdAt    DateTime  @default(now())
+  orderItem    OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderItemId, createdAt])
+  @@map("delivered_files")
 }
 
 model OrderMessage {

@@ -7,6 +7,7 @@ import type { Role } from "@prisma/client";
 
 const nav = [
   { href: "/dashboard", label: "Overview", min: "SELLER" },
+  { href: "/dashboard/orders", label: "Orders", min: "SELLER" },
   { href: "/dashboard/products", label: "Products", min: "SELLER" },
   { href: "/dashboard/categories", label: "Categories", min: "ADMIN" },
   { href: "/dashboard/coupons", label: "Coupons", min: "ADMIN" },
