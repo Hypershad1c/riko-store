@@ -3,20 +3,21 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart, type CartItem } from "@/components/cart-provider";
+import type { Dictionary } from "@/i18n/config";
 
-export function CancelOrderButton({ orderId }: { orderId: string }) {
+export function CancelOrderButton({ orderId, dictionary }: { orderId: string; dictionary: Dictionary }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const router = useRouter();
   async function cancel() {
-    if (!window.confirm("Cancel this order?")) return;
+    if (!window.confirm(dictionary.accountPage.cancelConfirm)) return;
     setBusy(true); setError("");
     try { const response = await fetch(`/api/account/orders/${orderId}/cancel`, { method: "POST" }); const data = await response.json(); if (!response.ok) throw new Error(data.error); router.refresh(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Could not cancel order."); }
     finally { setBusy(false); }
   }
-  return <div><button onClick={() => void cancel()} disabled={busy} className="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-700 disabled:opacity-50">{busy ? "Cancelling…" : "Cancel order"}</button>{error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}</div>;
+  return <div><button onClick={() => void cancel()} disabled={busy} className="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-700 disabled:opacity-50">{busy ? dictionary.accountPage.cancelling : dictionary.accountPage.cancelOrder}</button>{error && <p role="alert" className="mt-2 text-xs text-red-700">{error}</p>}</div>;
 }
 
-export function ReorderButton({ orderId }: { orderId: string }) {
+export function ReorderButton({ orderId, dictionary }: { orderId: string; dictionary: Dictionary }) {
   const [message, setMessage] = useState(""); const [busy, setBusy] = useState(false); const { addItem } = useCart();
   async function reorder() {
     setBusy(true); setMessage("");
@@ -24,11 +25,11 @@ export function ReorderButton({ orderId }: { orderId: string }) {
       const response = await fetch(`/api/account/orders/${orderId}/reorder`, { method: "POST" }); const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       for (const item of data.items as CartItem[]) addItem({ productId: item.productId, slug: item.slug, name: item.name, price: item.price, deliveryDays: item.deliveryDays, imageUrl: item.imageUrl }, item.quantity);
-      setMessage(`${data.items.length} service${data.items.length === 1 ? "" : "s"} added to your bag.${data.unavailableCount ? ` ${data.unavailableCount} no longer available.` : ""}`);
+      setMessage(dictionary.accountPage.reordered + (data.unavailableCount ? " " + dictionary.accountPage.unavailable : ""));
     } catch (reason) { setMessage(reason instanceof Error ? reason.message : "Could not reorder."); }
     finally { setBusy(false); }
   }
-  return <div><button onClick={() => void reorder()} disabled={busy} className="rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? "Adding…" : "Reorder services"}</button>{message && <p role="status" className="mt-2 text-xs text-[var(--color-muted)]">{message} <a className="text-[var(--color-primary)] underline" href="/cart">View bag</a></p>}</div>;
+  return <div><button onClick={() => void reorder()} disabled={busy} className="rounded-xl bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? dictionary.accountPage.adding : dictionary.accountPage.reorder}</button>{message && <p role="status" className="mt-2 text-xs text-[var(--color-muted)]">{message} <a className="text-[var(--color-primary)] underline" href="/cart">{dictionary.accountPage.viewBag}</a></p>}</div>;
 }
 
 export function OrderStatusForm({ orderId, status, paid }: { orderId: string; status: string; paid: boolean }) {
