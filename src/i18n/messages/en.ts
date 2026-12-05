@@ -24,6 +24,24 @@ const en = {
     export: "Download account data (JSON)",
     delete: "Permanently delete my account",
   },
+  storefront: {
+    howItWorks: "How it works",
+    faq: "FAQ",
+    bag: "Bag",
+    popular: "Popular right now",
+    returning: "Services people come back for",
+    browse: "Browse all services →",
+    heroKicker: "Digital services, made personal",
+    heroTitle: "Make your next idea happen.",
+    heroDescription: "Carefully scoped digital services, clear delivery times, and real people looking after every order.",
+    searchPlaceholder: "What can we help you with?",
+    searchButton: "Find a service",
+    clearPricing: "Clear pricing upfront",
+    cashCheckout: "Cash checkout",
+    secureUpdates: "Secure order updates",
+    servicesTitle: "Find the right service",
+    servicesDescription: "Compare transparent pricing and delivery estimates, then choose the service that fits.",
+  },
 } as const;
 
 export default en;

@@ -4,12 +4,15 @@ import { currentUser, hasRole } from "@/lib/auth";
 import { Role } from "@prisma/client";
 import { AddToCartButton, CartCount } from "@/components/storefront-client";
 import { formatMoney } from "@/lib/money";
+import { getDictionary, getLocale } from "@/i18n/config";
+import { LanguageSwitcher } from "@/components/language-switcher";
 export { formatMoney } from "@/lib/money";
 
 export async function StoreHeader({ storeName }: { storeName: string }) {
-  const user = await currentUser();
+  const [user, locale] = await Promise.all([currentUser(), getLocale()]);
+  const t = getDictionary(locale);
   const accountHref = user ? hasRole(user, Role.SELLER) ? "/dashboard" : "/account" : "/login";
-  return <header className="sticky top-0 z-30 border-b border-white/10 bg-[var(--color-dark)] text-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4"><Link className="shrink-0 text-lg font-bold tracking-tight" href="/">{storeName}</Link><nav className="hidden items-center gap-7 text-sm text-white/75 md:flex"><Link href="/services" className="transition hover:text-white">Services</Link><Link href="/#how-it-works" className="transition hover:text-white">How it works</Link><Link href="/#faq" className="transition hover:text-white">FAQ</Link></nav><div className="flex items-center gap-2 text-sm"><Link href={accountHref} className="rounded-lg px-3 py-2 text-white/80 transition hover:text-white">{user ? hasRole(user, Role.SELLER) ? "Dashboard" : "Account" : "Sign in"}</Link><Link href="/cart" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 font-semibold transition hover:bg-white/15"><span aria-hidden>Bag</span><CartCount/></Link></div></div></header>;
+  return <header className="sticky top-0 z-30 border-b border-white/10 bg-[var(--color-dark)] text-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4"><Link className="shrink-0 text-lg font-bold tracking-tight" href="/">{storeName}</Link><nav className="hidden items-center gap-7 text-sm text-white/75 md:flex"><Link href="/services" className="transition hover:text-white">{t.common.services}</Link><Link href="/#how-it-works" className="transition hover:text-white">{t.storefront.howItWorks}</Link><Link href="/#faq" className="transition hover:text-white">{t.storefront.faq}</Link></nav><div className="flex items-center gap-2 text-sm"><LanguageSwitcher locale={locale}/><Link href={accountHref} className="rounded-lg px-3 py-2 text-white/80 transition hover:text-white">{user ? hasRole(user, Role.SELLER) ? "Dashboard" : t.common.account : t.common.signIn}</Link><Link href="/cart" className="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 font-semibold transition hover:bg-white/15"><span aria-hidden>{t.storefront.bag}</span><CartCount/></Link></div></div></header>;
 }
 
 export function ProductCard({ product, currency }: { product: { id: string; slug: string; name: string; description: string; price: string | number | { toString(): string }; deliveryDays: number; mostOrdered: boolean; images: Array<{ secureUrl: string }> }; currency: string }) {
