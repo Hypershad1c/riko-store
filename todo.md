@@ -8,12 +8,12 @@
 
 ## Next up
 
-### 1. Improve order discovery
+### 1. Improve order discovery ✅
 
-- [ ] Add order search by order ID, customer name, or email.
-- [ ] Add filters for order status, payment state, and date range.
-- [ ] Add pagination or cursor-based loading so the order list remains fast as it grows.
-- [ ] Preserve selected filters in the URL so filtered views can be bookmarked and shared.
+- [x] Add order search by order ID, customer name, or email.
+- [x] Add filters for order status, payment state, and date range.
+- [x] Add pagination or cursor-based loading so the order list remains fast as it grows.
+- [x] Preserve selected filters in the URL so filtered views can be bookmarked and shared.
 
 ### 2. Add useful store reporting
 
@@ -31,7 +31,7 @@
 
 ### 4. Add customer context
 
-- [ ] Show a customer’s order history and lifetime order count from order details.
+- [ ] Show a customerâ€™s order history and lifetime order count from order details.
 - [ ] Identify returning customers without exposing unnecessary personal information.
 - [ ] Add customer-level filtering to order search and reporting.
 
