@@ -47,6 +47,7 @@ export function DashboardShell({
   }
 
   const allowedNav = nav.filter((item) => rank[role] >= rank[item.min]);
+  const activeNavItem = allowedNav.find((item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/")));
 
   return (
     <div className="dashboard-shell min-h-screen bg-background lg:flex">
@@ -129,7 +130,7 @@ export function DashboardShell({
         <div className="dashboard-content mx-auto max-w-7xl px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
           <div className="dashboard-topbar mb-7 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">{dictionary.dashboard.overview}</p>
+              <p className="dashboard-topbar-label">{activeNavItem ? dictionary.dashboard[activeNavItem.key] : dictionary.dashboard.overview}</p>
               <p className="mt-1 truncate text-sm font-semibold text-ink">{storeName}</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">

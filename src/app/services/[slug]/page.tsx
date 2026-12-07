@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getStoreSettings } from "@/lib/settings";
 import { visibleProducts } from "@/lib/catalog";
-import { ProductCard, StoreHeader, formatMoney } from "@/components/storefront";
+import { Footer, ProductCard, StoreHeader, formatMoney } from "@/components/storefront";
 import { AddToCartButton } from "@/components/storefront-client";
 import { currentUser } from "@/lib/auth";
 import { Role } from "@prisma/client";
@@ -12,19 +12,48 @@ import { WishlistButton } from "@/components/account-extras";
 import { getDictionary, getLocale } from "@/i18n/config";
 
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params; const [settings, locale] = await Promise.all([getStoreSettings(), getLocale()]); const t = getDictionary(locale);
+  const { slug } = await params;
+  const [settings, locale] = await Promise.all([getStoreSettings(), getLocale()]);
+  const t = getDictionary(locale);
   const product = await prisma.product.findFirst({ where: { slug, visible: true, deletedAt: null, category: { deletedAt: null } }, include: { category: { select: { id: true, name: true, slug: true } }, images: { orderBy: { position: "asc" } } } }).catch(() => null);
   if (!product) notFound();
-  const related = (await visibleProducts({ categoryId: product.categoryId, id: { not: product.id } }, 3));
+  const related = await visibleProducts({ categoryId: product.categoryId, id: { not: product.id } }, 3);
   const user = await currentUser();
-  const initiallySaved = user?.role === Role.CLIENT ? Boolean(await prisma.wishlistItem.findUnique({ where: { userId_productId: { userId: user.id, productId: product.id } }, select: { id: true } })) : false;
+  const initiallySaved = user?.role === Role.CLIENT
+    ? Boolean(await prisma.wishlistItem.findUnique({ where: { userId_productId: { userId: user.id, productId: product.id } }, select: { id: true } }))
+    : false;
   const price = Number(product.price);
-  return <main className="min-h-screen bg-[var(--background)]"><StoreHeader storeName={settings.storeName}/><div className="mx-auto max-w-7xl px-5 py-8"><nav className="text-xs text-[var(--color-muted)]"><Link href="/" className="hover:text-[var(--color-primary)]">{t.common.home}</Link><span className="mx-2">/</span><Link href="/services" className="hover:text-[var(--color-primary)]">{t.common.services}</Link><span className="mx-2">/</span><Link href={`/services?category=${encodeURIComponent(product.category.slug)}`} className="hover:text-[var(--color-primary)]">{product.category.name}</Link></nav><div className="mt-7 grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-start"><div className="overflow-hidden rounded-[2rem] border border-[var(--color-border)]/20 bg-gradient-to-br from-blue-100 via-slate-50 to-indigo-100 dark:from-blue-950 dark:via-slate-900 dark:to-indigo-950">{product.images[0] ? <Image src={product.images[0].secureUrl} alt={product.name} width={1200} height={900} unoptimized priority className="aspect-[4/3] w-full object-cover"/> : <div className="grid aspect-[4/3] place-items-center text-7xl text-blue-500/40">✦</div>}</div><section className="lg:sticky lg:top-24"><div className="flex flex-wrap items-center gap-2">{product.mostOrdered && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-100">{t.storefront.mostOrdered}</span>}<span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">{product.category.name}</span></div><h1 className="mt-4 text-4xl font-bold tracking-tight text-[var(--color-ink)]">{product.name}</h1><p className="mt-5 whitespace-pre-line text-base leading-8 text-[var(--color-muted)]">{product.description}</p><div className="mt-7 grid grid-cols-2 gap-3"><div className="rounded-xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)]">{t.servicePage.price}</p><p className="mt-1 text-2xl font-bold text-[var(--color-ink)]">{formatMoney(price, settings.currency)}</p></div><div className="rounded-xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-4"><p className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-muted)]">{t.servicePage.deliveryEstimate}</p><p className="mt-1 text-2xl font-bold text-[var(--color-ink)]">{product.deliveryDays} {product.deliveryDays === 1 ? t.shop.day : t.shop.days}</p></div></div><AddToCartButton dictionary={t} product={{ productId: product.id, slug: product.slug, name: product.name, price, deliveryDays: product.deliveryDays, imageUrl: product.images[0]?.secureUrl ?? null }}/>{user?.role === Role.CLIENT && <WishlistButton dictionary={t} productId={product.id} signedIn initiallySaved={initiallySaved}/>}<p className="mt-3 text-center text-xs text-[var(--color-muted)]">Cash payment · You’ll provide any project details at checkout</p><div className="mt-7 rounded-2xl border border-[var(--color-border)]/20 bg-[var(--surface)] p-5"><h2 className="font-semibold text-[var(--color-ink)]">{t.servicePage.nextTitle}</h2><ol className="mt-3 space-y-2 text-sm text-[var(--color-muted)]"><li>1. {t.servicePage.nextOne}</li><li>2. {t.servicePage.nextTwo}</li><li>3. {t.servicePage.nextThree}</li></ol></div></section></div><ProductReviews productId={product.id} dictionary={t}/>{related.length > 0 && <section className="mt-16"><div className="flex items-end justify-between"><h2 className="text-2xl font-bold text-[var(--color-ink)]">{t.servicePage.moreIn} {product.category.name}</h2><Link href={`/services?category=${product.category.slug}`} className="text-sm font-semibold text-[var(--color-primary)]">See all →</Link></div><div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((item) => <ProductCard key={item.id} product={item} currency={settings.currency} dictionary={t}/>)}</div></section>}</div><footer className="mt-16 bg-[var(--color-dark)] py-6 text-center text-xs text-white/60">© {new Date().getFullYear()} {settings.storeName}</footer></main>;
+
+  return (
+    <main className="store-page min-h-screen bg-background">
+      <StoreHeader storeName={settings.storeName} />
+      <div className="store-route-content mx-auto max-w-7xl px-5 py-7 sm:py-10">
+        <nav className="store-breadcrumbs" aria-label="Breadcrumb"><Link href="/">{t.common.home}</Link><span>/</span><Link href="/services">{t.common.services}</Link><span>/</span><Link href={`/services?category=${encodeURIComponent(product.category.slug)}`}>{product.category.name}</Link></nav>
+        <div className="service-detail-grid mt-7 grid gap-8 lg:grid-cols-[1.05fr_.95fr] lg:items-start lg:gap-12">
+          <div className="service-detail-image">
+            {product.images[0] ? <Image src={product.images[0].secureUrl} alt={product.name} width={1200} height={900} unoptimized priority className="aspect-[4/3] w-full object-cover" /> : <div className="service-detail-placeholder grid aspect-[4/3] place-items-center" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></div>}
+          </div>
+          <section className="service-detail-panel lg:sticky lg:top-24">
+            <div className="flex flex-wrap items-center gap-2">{product.mostOrdered && <span className="service-detail-badge">{t.storefront.mostOrdered}</span>}<span className="service-detail-category">{product.category.name}</span></div>
+            <h1 className="service-detail-title">{product.name}</h1>
+            <p className="service-detail-description">{product.description}</p>
+            <div className="service-detail-specs grid grid-cols-2 gap-3"><div><p>{t.servicePage.price}</p><strong>{formatMoney(price, settings.currency)}</strong></div><div><p>{t.servicePage.deliveryEstimate}</p><strong>{product.deliveryDays} {product.deliveryDays === 1 ? t.shop.day : t.shop.days}</strong></div></div>
+            <div className="mt-4"><AddToCartButton dictionary={t} product={{ productId: product.id, slug: product.slug, name: product.name, price, deliveryDays: product.deliveryDays, imageUrl: product.images[0]?.secureUrl ?? null }} />{user?.role === Role.CLIENT && <WishlistButton dictionary={t} productId={product.id} signedIn initiallySaved={initiallySaved} />}</div>
+            <p className="service-detail-note">{t.servicePage.cashNote}</p>
+            <div className="service-next-card"><h2>{t.servicePage.nextTitle}</h2><ol><li>{t.servicePage.nextOne}</li><li>{t.servicePage.nextTwo}</li><li>{t.servicePage.nextThree}</li></ol></div>
+          </section>
+        </div>
+        <ProductReviews productId={product.id} dictionary={t} />
+        {related.length > 0 && <section className="mt-14"><div className="home-section-heading"><div><p className="home-section-kicker">{t.servicePage.moreIn} {product.category.name}</p></div><Link href={`/services?category=${product.category.slug}`} className="home-text-link">{t.servicePage.seeAll}<span aria-hidden="true">→</span></Link></div><div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((item, index) => <div key={item.id} className="home-product-reveal" style={{ "--reveal-index": index } as React.CSSProperties}><ProductCard product={item} currency={settings.currency} dictionary={t} /></div>)}</div></section>}
+      </div>
+      <Footer storeName={settings.storeName} dictionary={t} accountHref="/login" />
+    </main>
+  );
 }
 
 async function ProductReviews({ productId, dictionary }: { productId: string; dictionary: import("@/i18n/config").Dictionary }) {
   const reviews = await prisma.review.findMany({ where: { productId }, orderBy: { createdAt: "desc" }, take: 12, include: { user: { select: { name: true } } } }).catch(() => []);
   if (!reviews.length) return null;
   const average = reviews.reduce((total, review) => total + review.rating, 0) / reviews.length;
-  return <section className="mt-14"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--color-primary)]">{dictionary.servicePage.reviews}</p><h2 className="mt-2 text-2xl font-bold text-[var(--color-ink)]">{average.toFixed(1)} {dictionary.servicePage.outOf} 5 <span className="text-amber-500">{"?".repeat(Math.round(average))}</span></h2></div><p className="text-sm text-[var(--color-muted)]">{reviews.length} {dictionary.servicePage.verifiedReviews}</p></div><div className="mt-5 grid gap-3 md:grid-cols-2">{reviews.map((review) => <article key={review.id} className="rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-5"><div className="flex items-center justify-between"><span className="text-amber-500">{"?".repeat(review.rating)}{"?".repeat(5 - review.rating)}</span><span className="text-xs text-[var(--color-muted)]">{review.createdAt.toLocaleDateString()}</span></div>{review.body && <p className="mt-3 whitespace-pre-wrap text-sm leading-6">{review.body}</p>}<p className="mt-3 text-xs font-semibold text-[var(--color-muted)]">{review.user.name || dictionary.servicePage.verifiedCustomer}</p></article>)}</div></section>;
+  return <section className="service-reviews mt-14"><div className="home-section-heading"><div><p className="home-section-kicker">{dictionary.servicePage.reviews}</p><h2 className="home-section-title">{average.toFixed(1)} {dictionary.servicePage.outOf} 5 <span className="service-review-stars">{"★".repeat(Math.round(average))}</span></h2></div><p className="service-review-count">{reviews.length} {dictionary.servicePage.verifiedReviews}</p></div><div className="mt-5 grid gap-3 md:grid-cols-2">{reviews.map((review) => <article key={review.id} className="home-review-card"><div className="flex items-center justify-between"><span className="service-review-stars">{"★".repeat(review.rating)}<span>{"★".repeat(5 - review.rating)}</span></span><span className="text-xs text-muted">{review.createdAt.toLocaleDateString()}</span></div>{review.body && <p className="mt-3 whitespace-pre-wrap text-sm leading-6">{review.body}</p>}<p className="mt-3 text-xs font-semibold text-muted">{review.user.name || dictionary.servicePage.verifiedCustomer}</p></article>)}</div></section>;
 }

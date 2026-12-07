@@ -51,8 +51,8 @@ export function AuthForm({ kind, token, redirectTo, dictionary }: { kind: AuthKi
   }
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-lg items-center px-5 py-12">
-      <section className="w-full rounded-3xl border border-[var(--color-border)]/30 bg-[var(--surface)] p-7 shadow-xl shadow-slate-900/5 sm:p-10">
+    <main className="auth-shell mx-auto flex min-h-screen w-full max-w-lg items-center px-5 py-12">
+      <section className="auth-card w-full rounded-3xl border border-[var(--color-border)]/30 bg-[var(--surface)] p-7 shadow-xl shadow-slate-900/5 sm:p-10">
         <Link href="/" className="text-sm font-bold tracking-wide text-[var(--color-primary)]">← Digital Studio</Link>
         <p className="mt-10 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-muted)]">{dictionary.auth.accountLabel}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-[var(--color-ink)]">{item.title}</h1>
@@ -61,8 +61,8 @@ export function AuthForm({ kind, token, redirectTo, dictionary }: { kind: AuthKi
           {kind === "register" && <Field name="name" label={dictionary.auth.fullName} autoComplete="name" required />}
           {kind !== "reset" && <Field name="email" label={dictionary.auth.email} type="email" autoComplete="email" required />}
           {(kind === "login" || kind === "register" || kind === "reset") && <Field name="password" label={kind === "login" ? dictionary.auth.password : dictionary.auth.passwordLong} type="password" autoComplete={kind === "login" ? "current-password" : "new-password"} minLength={kind === "login" ? 1 : 12} required />}
-          {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">{error}</p>}
-          {message && <p role="status" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-900 dark:bg-blue-950 dark:text-blue-100">{message}</p>}
+          {error && <p role="alert" className="auth-status-error text-sm">{error}</p>}
+          {message && <p role="status" className="auth-status-success text-sm">{message}</p>}
           <button disabled={busy || (kind === "reset" && !token)} className="w-full rounded-xl bg-[var(--color-primary)] px-5 py-3.5 font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Please wait…" : item.button}</button>
         </form>
         <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm">
@@ -76,5 +76,5 @@ export function AuthForm({ kind, token, redirectTo, dictionary }: { kind: AuthKi
 }
 
 function Field(props: { name: string; label: string; type?: string; autoComplete?: string; minLength?: number; required?: boolean }) {
-  return <label className="block text-sm font-semibold text-[var(--color-ink)]">{props.label}<input className="mt-2 w-full rounded-xl border border-[var(--color-border)]/60 bg-transparent px-4 py-3 outline-none transition focus:border-[var(--color-primary)] focus:ring-4 focus:ring-blue-600/10" name={props.name} type={props.type ?? "text"} autoComplete={props.autoComplete} minLength={props.minLength} required={props.required} /></label>;
+  return <label className="block text-sm font-semibold text-[var(--color-ink)]">{props.label}<input className="mt-2 w-full rounded-xl border border-[var(--color-border)]/60 bg-transparent px-4 py-3 outline-none transition focus:border-[var(--color-primary)] focus:ring-4 focus:ring-primary/10" name={props.name} type={props.type ?? "text"} autoComplete={props.autoComplete} minLength={props.minLength} required={props.required} /></label>;
 }

@@ -12,83 +12,34 @@ import { cn } from '@/lib/design-system';
 
 export { formatMoney } from '@/lib/money';
 
-/**
- * Modern Store Header - Clean, minimal, sticky
- */
 export async function StoreHeader({ storeName }: { storeName: string }) {
   const [user, locale] = await Promise.all([currentUser(), getLocale()]);
   const t = getDictionary(locale);
   const accountHref = user ? (hasRole(user, Role.SELLER) ? '/dashboard' : '/account') : '/login';
 
   return (
-    <header className='sticky top-0 z-[var(--z-sticky)] border-b border-border/10 bg-background/80 backdrop-blur-xl text-ink animate-slide-down'>
-      <div className='mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4'>
-        {/* Logo */}
-        <Link href='/' className='shrink-0 flex items-center gap-2' aria-label={storeName}>
-          <div className='inline-flex items-center justify-center size-9 rounded-xl bg-primary text-primary-foreground font-bold animate-float'>
-            <svg className='size-5' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
-              <path d='M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2z' />
-            </svg>
-          </div>
-          <span className='text-lg font-bold tracking-tight hidden sm:block'>{storeName}</span>
+    <header className='store-header'>
+      <div className='store-header-inner mx-auto flex max-w-7xl items-center justify-between gap-4 px-5'>
+        <Link href='/' className='store-brand shrink-0' aria-label={storeName}>
+          <span className='store-brand-mark'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' aria-hidden='true'><path d='M4 19V5m0 14h16M8 15l3-4 3 2 5-7' /></svg></span>
+          <span className='store-brand-name'>{storeName}</span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className='hidden md:flex items-center gap-1' aria-label='Main navigation'>
-          <Link
-            href='/services'
-            className='rounded-lg px-3 py-2 text-sm font-medium text-muted transition-all hover:text-ink hover:bg-primary/5'
-          >
-            {t.common.services}
-          </Link>
-          <Link
-            href='/#how-it-works'
-            className='rounded-lg px-3 py-2 text-sm font-medium text-muted transition-all hover:text-ink hover:bg-primary/5'
-          >
-            {t.storefront.howItWorks}
-          </Link>
-          <Link
-            href='/#faq'
-            className='rounded-lg px-3 py-2 text-sm font-medium text-muted transition-all hover:text-ink hover:bg-primary/5'
-          >
-            {t.storefront.faq}
-          </Link>
+        <nav className='store-primary-nav' aria-label='Main navigation'>
+          <Link href='/services'>{t.common.services}</Link>
+          <Link href='/#how-it-works'>{t.storefront.howItWorks}</Link>
+          <Link href='/#faq'>{t.storefront.faq}</Link>
         </nav>
 
-        {/* Actions */}
-        <div className='flex items-center gap-2'>
-          {/* Language Switcher */}
+        <div className='store-header-actions'>
           <LanguageSwitcher locale={locale} />
-
-          {/* Theme Toggle */}
           <ThemeToggle />
-
-          {/* Account Link */}
-          <Link
-            href={accountHref}
-            className='rounded-lg px-3 py-2 text-sm font-medium text-muted transition-all hover:text-ink hover:bg-primary/5'
-          >
-            {user
-              ? hasRole(user, Role.SELLER)
-                ? t.dashboard.overview
-                : t.common.account
-              : t.common.signIn}
+          <Link href={accountHref} className='store-account-link'>
+            {user ? hasRole(user, Role.SELLER) ? t.dashboard.overview : t.common.account : t.common.signIn}
           </Link>
-
-          {/* Cart Link */}
-          <Link
-            href='/cart'
-            className='relative rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition-all hover:bg-primary/20 hover:shadow-lg hover:shadow-primary/20'
-          >
-            <span className='flex items-center gap-2' aria-hidden='true'>
-              <svg className='size-5' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
-                <path d='M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z' />
-                <path d='M3 6h18' />
-                <path d='M16 10a4 4 0 01-8 0' />
-              </svg>
-              <span className='hidden sm:inline'>{t.storefront.bag}</span>
-            </span>
-            <CartCount />
+          <Link href='/cart' className='store-cart-link' aria-label={t.storefront.bag}>
+            <svg className='size-5' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' aria-hidden='true'><path d='M5 8h14l1 13H4L5 8Z' /><path d='M9 9V6a3 3 0 0 1 6 0v3' /></svg>
+            <span className='store-cart-label'>{t.storefront.bag}</span><CartCount />
           </Link>
         </div>
       </div>
@@ -96,9 +47,6 @@ export async function StoreHeader({ storeName }: { storeName: string }) {
   );
 }
 
-/**
- * Modern Product Card - Price-forward, asymmetric ready
- */
 export function ProductCard({
   product,
   currency,
@@ -122,15 +70,10 @@ export function ProductCard({
   const price = Number(product.price);
 
   return (
-    <article className={cn(
-      'group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border/20 bg-surface',
-      featured ? 'card-hover' : 'card-hover-subtle',
-      'animate-fade-in-up stagger-1'
-    )}>
-      {/* Image */}
+    <article className={cn('service-card group relative flex h-full flex-col overflow-hidden', featured && 'service-card-featured')}>
       <Link
         href={'/services/' + product.slug}
-        className='relative block aspect-[4/3] overflow-hidden bg-gradient-to-br from-primary/5 via-background to-primary/10'
+        className='service-card-visual relative block aspect-[4/3] overflow-hidden'
         aria-label={product.name + ' - ' + dictionary.storefront.startingAt + ' ' + formatMoney(price, currency)}
       >
         {product.images[0] ? (
@@ -140,11 +83,11 @@ export function ProductCard({
             fill
             sizes='(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw'
             unoptimized
-            className='object-cover transition-transform duration-700 group-hover:scale-105 animate-fade-in'
+            className='service-card-image object-cover transition-transform duration-500 group-hover:scale-[1.035]'
             loading='lazy'
           />
         ) : (
-          <div className='grid h-full place-items-center text-4xl text-primary/30' aria-hidden='true'>
+          <div className='service-card-placeholder grid h-full place-items-center text-4xl text-primary/40' aria-hidden='true'>
             <svg className='size-12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.5'>
               <rect x='3' y='3' width='18' height='18' rx='2' ry='2' />
               <circle cx='8.5' cy='8.5' r='1.5' />
@@ -153,43 +96,26 @@ export function ProductCard({
           </div>
         )}
 
-        {/* Most Ordered Badge */}
         {product.mostOrdered && (
-          <span className={cn(
-            'absolute left-3 top-3 rounded-full px-3 py-1 text-[0.625rem] font-bold uppercase tracking-wider text-primary-foreground backdrop-blur-sm',
-            'badge-primary',
-            'animate-scale-in'
-          )}>
+          <span className='service-card-badge absolute left-3 top-3 rounded-full px-3 py-1 text-[0.625rem] font-bold uppercase tracking-wider backdrop-blur-sm'>
             {dictionary.storefront.mostOrdered}
           </span>
         )}
-
-        {/* Quick add indicator */}
-        <div className='absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300' aria-hidden='true' />
+        <span className='service-card-view' aria-hidden='true'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8'><path d='M5 12h14m-6-6 6 6-6 6' /></svg></span>
       </Link>
 
-      {/* Content */}
-      <div className='flex flex-1 flex-col p-5'>
+      <div className='service-card-content flex flex-1 flex-col p-5'>
         <Link href={'/services/' + product.slug} className='focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-lg'>
-          <h3 className='text-lg font-bold text-ink transition-colors group-hover:text-primary line-clamp-1 animate-fade-in'>
-            {product.name}
-          </h3>
+          <h3 className='service-card-title line-clamp-1'>{product.name}</h3>
         </Link>
 
-        <p className='mt-2 line-clamp-2 flex-1 text-sm leading-6 text-muted animate-fade-in'>
+        <p className='service-card-description mt-2 line-clamp-2 flex-1 text-sm leading-6 text-muted'>
           {product.description}
         </p>
 
-        <div className='mt-5 flex items-end justify-between gap-3 border-t border-border/20 pt-4'>
-          <div>
-            <p className='text-[0.625rem] font-semibold uppercase tracking-wider text-muted'>
-              {dictionary.storefront.startingAt}
-            </p>
-            <p className='mt-1 text-2xl font-bold text-ink gradient-text-primary'>
-              {formatMoney(price, currency)}
-            </p>
-          </div>
-          <div className='text-right'>
+        <div className='service-card-meta mt-5 flex items-end justify-between gap-3'>
+          <div><p className='service-card-price-label'>{dictionary.storefront.startingAt}</p><p className='service-card-price'>{formatMoney(price, currency)}</p></div>
+          <div className='service-card-delivery text-right'>
             <p className='text-xs leading-5 text-muted'>{dictionary.storefront.delivery}</p>
             <p className='font-semibold text-ink'>
               {product.deliveryDays} {product.deliveryDays === 1 ? dictionary.shop.day : dictionary.shop.days}
@@ -218,11 +144,9 @@ export function ProductCard({
  */
 export function CategoryCard({
   category,
-  dictionary,
   active = false,
 }: {
   category: { id: string; slug: string; name: string; description?: string | null; imageUrl?: string | null };
-  dictionary: Dictionary;
   active?: boolean;
 }) {
   return (
@@ -429,58 +353,26 @@ export function Footer({
   accountHref: string;
 }) {
   return (
-    <footer className='bg-dark text-white/70 animate-fade-in'>
-      <div className='mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:grid-cols-3'>
-        <div>
-          <Link href='/' className='flex items-center gap-2 font-bold text-white' aria-label={storeName}>
-            <div className='inline-flex items-center justify-center size-9 rounded-xl bg-primary text-primary-foreground animate-float'>
-              <svg className='size-5' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
-                <path d='M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 002 2z' />
-              </svg>
-            </div>
-            <span className='text-lg'>{storeName}</span>
+    <footer className='store-footer'>
+      <div className='mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr] lg:py-14'>
+        <div className='store-footer-brand-col'>
+          <Link href='/' className='store-brand store-footer-brand' aria-label={storeName}>
+            <span className='store-brand-mark'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' aria-hidden='true'><path d='M4 19V5m0 14h16M8 15l3-4 3 2 5-7' /></svg></span>
+            <span className='store-brand-name'>{storeName}</span>
           </Link>
-          <p className='mt-3 max-w-xs text-sm leading-6'>{dictionary.storefront.footerBlurb}</p>
+          <p className='mt-4 max-w-sm text-sm leading-6'>{dictionary.storefront.footerBlurb}</p>
+          <span className='store-footer-trust'><i />{dictionary.storefront.secureCheckoutCash}</span>
         </div>
-
         <div>
-          <p className='text-sm font-semibold text-white'>{dictionary.storefront.explore}</p>
-          <div className='mt-3 grid gap-2 text-sm'>
-            <Link href='/services' className='text-white/70 hover:text-white transition-colors'>
-              {dictionary.storefront.allServices}
-            </Link>
-            <Link href='/cart' className='text-white/70 hover:text-white transition-colors'>
-              {dictionary.storefront.yourBag}
-            </Link>
-          </div>
+          <p className='store-footer-heading'>{dictionary.storefront.explore}</p>
+          <div className='store-footer-links'><Link href='/services'>{dictionary.storefront.allServices}</Link><Link href='/cart'>{dictionary.storefront.yourBag}</Link><Link href='/#faq'>{dictionary.storefront.faq}</Link></div>
         </div>
-
         <div>
-          <p className='text-sm font-semibold text-white'>{dictionary.storefront.yourAccountTitle}</p>
-          <div className='mt-3 grid gap-2 text-sm'>
-            <Link href={accountHref} className='text-white/70 hover:text-white transition-colors'>
-              {dictionary.common.account}
-            </Link>
-            <Link href='/register' className='text-white/70 hover:text-white transition-colors'>
-              {dictionary.storefront.createAccount}
-            </Link>
-          </div>
+          <p className='store-footer-heading'>{dictionary.storefront.yourAccountTitle}</p>
+          <div className='store-footer-links'><Link href={accountHref}>{dictionary.common.account}</Link><Link href='/register'>{dictionary.storefront.createAccount}</Link></div>
         </div>
       </div>
-
-      <div className='border-t border-white/10'>
-        <div className='mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-xs sm:flex-row sm:justify-between'>
-          <span>© ' + new Date().getFullYear() + ' ' + storeName + '</span>
-          <span className='flex items-center gap-2'>
-            <svg className='size-3.5' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' aria-hidden='true'>
-              <rect x='1' y='4' width='22' height='16' rx='2' ry='2' />
-              <line x1='1' y1='10' x2='23' y2='10' />
-              <line x1='10' y1='4' x2='10' y2='20' />
-            </svg>
-            {dictionary.storefront.secureCheckoutCash}
-          </span>
-        </div>
-      </div>
+      <div className='store-footer-bottom'><div className='mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-xs sm:flex-row sm:items-center sm:justify-between'><span>© {new Date().getFullYear()} {storeName}</span><span>{dictionary.storefront.paymentMethod}: {dictionary.storefront.cashOnly}</span></div></div>
     </footer>
   );
 }
