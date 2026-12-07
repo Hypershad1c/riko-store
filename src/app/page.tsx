@@ -5,13 +5,23 @@ import { getStoreSettings } from "@/lib/settings";
 import { prisma } from "@/lib/prisma";
 import { visibleCategories, visibleProducts } from "@/lib/catalog";
 import { databaseIsConfigured } from "@/lib/database";
-import { ProductCard, StoreHeader } from "@/components/storefront";
+import { ProductCard, StoreHeader, CategoryCard, TimelineItem, ReviewCard, FAQItem, TrustBadge, EmptyState, SectionHeader, Footer } from "@/components/storefront";
 import { getDictionary, getLocale } from "@/i18n/config";
 
 export default async function Home() {
   const [user, settings, featured, categories, reviews, locale] = await Promise.all([
-    currentUser(), getStoreSettings(), visibleProducts({}, 6), visibleCategories(),
-    databaseIsConfigured() ? prisma.review.findMany({ where: { rating: { gte: 1, lte: 5 } }, include: { user: { select: { name: true } }, product: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 3 }).catch(() => []) : Promise.resolve([]),
+    currentUser(),
+    getStoreSettings(),
+    visibleProducts({}, 6),
+    visibleCategories(),
+    databaseIsConfigured()
+      ? prisma.review.findMany({
+          where: { rating: { gte: 1, lte: 5 } },
+          include: { user: { select: { name: true } }, product: { select: { name: true } } },
+          orderBy: { createdAt: "desc" },
+          take: 3,
+        }).catch(() => [])
+      : Promise.resolve([]),
     getLocale(),
   ]);
   const t = getDictionary(locale);
@@ -21,17 +31,309 @@ export default async function Home() {
     [t.storefront.faqTime, t.storefront.faqTimeAnswer],
     [t.storefront.faqHelp, t.storefront.faqHelpAnswer],
   ];
-  const accountHref = user ? hasRole(user, Role.SELLER) ? "/dashboard" : "/cart" : "/login";
-  return <main className="min-h-screen bg-[var(--background)]">
-    <StoreHeader storeName={settings.storeName}/>
-    <section className="relative isolate overflow-hidden bg-[var(--color-dark)] text-white"><div className="absolute -right-32 -top-40 -z-10 size-[34rem] rounded-full bg-blue-500/20 blur-3xl"/><div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:py-28 lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:py-32"><div><p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-[.16em] text-blue-100"><span className="size-1.5 rounded-full bg-sky-300"/> {t.storefront.heroKicker}</p><h1 className="mt-6 max-w-3xl text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">{t.storefront.heroTitle}</h1><p className="mt-6 max-w-xl text-base leading-7 text-slate-300 sm:text-lg">{t.storefront.heroDescription}</p><form action="/services" className="mt-8 flex max-w-xl gap-2 rounded-2xl bg-white p-2 shadow-2xl shadow-black/20"><label className="sr-only" htmlFor="hero-search">Search services</label><input id="hero-search" name="q" placeholder={t.storefront.searchPlaceholder} className="min-w-0 flex-1 rounded-xl px-3 text-sm text-slate-900 outline-none placeholder:text-slate-400"/><button className="shrink-0 rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)]">{t.storefront.searchButton} <span aria-hidden>→</span></button></form><div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-slate-300"><span>âœ“ Clear pricing upfront</span><span>âœ“ Cash checkout</span><span>âœ“ Secure order updates</span></div></div><div className="relative mx-auto w-full max-w-lg"><div className="absolute -inset-5 rounded-[2.5rem] bg-blue-400/10 blur-2xl"/><div className="relative rounded-[2rem] border border-white/10 bg-white/[.06] p-5 shadow-2xl backdrop-blur sm:p-7"><div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-wider text-sky-200">{t.storefront.wayTitle}</p><p className="mt-1 text-xl font-bold">{t.storefront.waySubtitle}</p></div><span className="grid size-12 place-items-center rounded-2xl bg-blue-500/25 text-2xl text-sky-200">âœ¦</span></div><div className="mt-7 space-y-3">{[["01", t.storefront.choose, t.storefront.chooseDescription], ["02", "Tell us what you need", "Share your brief and apply a coupon at checkout."], ["03", "We take it from here", "A seller confirms your order and works toward delivery."]].map(([n, title, description]) => <div key={n} className="flex gap-4 rounded-2xl border border-white/5 bg-white/[.04] p-4"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-blue-500/25 text-xs font-bold text-sky-100">{n}</span><div><h2 className="font-semibold">{title}</h2><p className="mt-1 text-sm leading-6 text-slate-300">{description}</p></div></div>)}</div><div className="mt-5 flex items-center justify-between rounded-xl bg-sky-300/10 px-4 py-3 text-sm"><span className="text-slate-200">{t.storefront.paymentMethod}</span><span className="font-semibold text-sky-100">{t.storefront.cashOnly}</span></div></div></div></div></section>
-    <section className="mx-auto max-w-7xl px-5 py-16 sm:py-20"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--color-primary)]">{t.storefront.popular}</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--color-ink)]">{t.storefront.returning}</h2></div><Link href="/services" className="text-sm font-semibold text-[var(--color-primary)] hover:underline">Browse all services â†’</Link></div>{featured.length ? <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{featured.map((product) => <ProductCard key={product.id} product={product} currency={settings.currency} dictionary={t}/>)}</div> : <EmptyServices/>}</section>
-    {categories.length > 0 && <section className="border-y border-[var(--color-border)]/20 bg-[var(--surface)]"><div className="mx-auto max-w-7xl px-5 py-14"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--color-primary)]">Find your starting point</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--color-ink)]">Explore by category</h2></div><div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{categories.map((category) => <Link key={category.id} href={`/services?category=${encodeURIComponent(category.slug)}`} className="group rounded-2xl border border-[var(--color-border)]/25 bg-[var(--background)] p-5 transition hover:border-[var(--color-primary)]/40 hover:shadow-lg"><span className="grid size-10 place-items-center rounded-xl bg-blue-50 text-lg text-[var(--color-primary)] dark:bg-blue-950">âœ§</span><h3 className="mt-4 font-bold text-[var(--color-ink)] group-hover:text-[var(--color-primary)]">{category.name}</h3><p className="mt-1 text-xs text-[var(--color-muted)]">Explore services â†’</p></Link>)}</div></div></section>}
-    <section id="how-it-works" className="mx-auto max-w-7xl px-5 py-16 sm:py-20"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--color-primary)]">Straightforward from start to finish</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--color-ink)]">{t.storefront.howItWorks}</h2><p className="mt-3 leading-7 text-[var(--color-muted)]">{t.storefront.howDescription}</p></div><div className="mt-8 grid gap-4 md:grid-cols-3">{[[t.storefront.browseStep, t.storefront.browseStepDescription], [t.storefront.briefStep, t.storefront.briefStepDescription], ["Delivery", "Your seller confirms the work and keeps the order moving."]].map(([title, description], index) => <div key={title} className="rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-6"><span className="text-xs font-bold text-[var(--color-primary)]">STEP 0{index + 1}</span><h3 className="mt-4 text-lg font-bold text-[var(--color-ink)]">{title}</h3><p className="mt-2 text-sm leading-6 text-[var(--color-muted)]">{description}</p></div>)}</div></section>
-    <section className="bg-blue-50/70 dark:bg-blue-950/20"><div className="mx-auto max-w-7xl px-5 py-16"><div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--color-primary)]">From the community</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--color-ink)]">Good work speaks for itself</h2></div><Link href={accountHref} className="text-sm font-semibold text-[var(--color-primary)]">{user ? "Your account" : "Join the community"} â†’</Link></div>{reviews.length ? <div className="mt-7 grid gap-4 md:grid-cols-3">{reviews.map((review) => <figure key={review.id} className="rounded-2xl border border-[var(--color-border)]/20 bg-[var(--surface)] p-5"><p className="text-amber-500">{"â˜…".repeat(review.rating)}<span className="text-slate-300">{"â˜…".repeat(5 - review.rating)}</span></p><blockquote className="mt-3 text-sm leading-6 text-[var(--color-ink)]">{review.body || `A great experience with ${review.product.name}.`}</blockquote><figcaption className="mt-4 text-xs font-semibold text-[var(--color-muted)]">{review.user.name || "Verified customer"}</figcaption></figure>)}</div> : <p className="mt-7 rounded-2xl border border-dashed border-[var(--color-border)]/40 bg-[var(--surface)] p-6 text-sm text-[var(--color-muted)]">Customer reviews will appear here after completed orders.</p>}</div></section>
-    <section id="faq" className="mx-auto max-w-4xl px-5 py-16 sm:py-20"><div className="text-center"><p className="text-xs font-bold uppercase tracking-[.18em] text-[var(--color-primary)]">Questions, answered</p><h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--color-ink)]">A few helpful details</h2></div><div className="mt-8 divide-y divide-[var(--color-border)]/20">{localizedFaqs.map(([question, answer]) => <details key={question} className="group py-5"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-[var(--color-ink)]">{question}<span className="text-xl text-[var(--color-primary)] transition group-open:rotate-45">+</span></summary><p className="mt-3 max-w-3xl pr-8 text-sm leading-6 text-[var(--color-muted)]">{answer}</p></details>)}</div></section>
-    <footer className="bg-[var(--color-dark)] text-white/70"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-3"><div><Link href="/" className="font-bold text-white">{settings.storeName}</Link><p className="mt-3 max-w-xs text-sm leading-6">{t.storefront.footerBlurb}</p></div><div><p className="text-sm font-semibold text-white">{t.storefront.explore}</p><div className="mt-3 grid gap-2 text-sm"><Link href="/services" className="hover:text-white">{t.storefront.allServices}</Link><Link href="/cart" className="hover:text-white">{t.storefront.yourBag}</Link></div></div><div><p className="text-sm font-semibold text-white">{t.storefront.yourAccountTitle}</p><div className="mt-3 grid gap-2 text-sm"><Link href={accountHref} className="hover:text-white">{user ? "Account" : "Sign in"}</Link><Link href="/register" className="hover:text-white">{t.storefront.createAccount}</Link></div></div></div><div className="border-t border-white/10"><div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-4 text-xs sm:flex-row sm:justify-between"><span>Â© {new Date().getFullYear()} {settings.storeName}</span><span>Secure checkout Â· Cash payment</span></div></div></footer>
-  </main>;
-}
+  const accountHref = user ? (hasRole(user, Role.SELLER) ? "/dashboard" : "/account") : "/login";
 
-function EmptyServices() { return <div className="mt-8 rounded-2xl border border-dashed border-[var(--color-border)]/40 bg-[var(--surface)] p-8 text-sm text-[var(--color-muted)]"><p className="font-semibold text-[var(--color-ink)]">Services are being prepared.</p><p className="mt-1">Check back soon to see whatâ€™s available.</p></div>; }
+  return (
+    <main className="min-h-screen bg-background">
+      <StoreHeader storeName={settings.storeName} />
+
+      {/* Hero Section - Asymmetric, display type, single CTA, no search bar */}
+      <section id="home" className="relative isolate overflow-hidden bg-dark text-white animate-hero-enter">
+        {/* Background glow */}
+        <div className="absolute -right-32 -top-40 -z-10 size-[34rem] rounded-full bg-primary/10 blur-3xl animate-glow-pulse" aria-hidden="true" />
+        <div className="absolute -left-32 -bottom-40 -z-10 size-[34rem] rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />
+
+        <div className="mx-auto hero-grid max-w-7xl px-5 py-20 sm:py-28 lg:py-32">
+          {/* Left Content - Display type */}
+          <div className="max-w-2xl">
+            <p className="kicker animate-fade-in stagger-0">{t.storefront.heroKicker}</p>
+            <h1 className="mt-4 heading-display gradient-text-primary animate-fade-in-up stagger-1 text-balance">
+              {t.storefront.heroTitle}
+            </h1>
+            <p className="mt-6 body-lg max-w-xl animate-fade-in stagger-2">
+              {t.storefront.heroDescription}
+            </p>
+
+            {/* Single CTA - No search bar */}
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row animate-fade-in-right stagger-3">
+              <Link
+                href="/services"
+                className="btn-primary text-center"
+              >
+                {t.storefront.exploreServices}
+                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </Link>
+              <Link
+                href="/#how-it-works"
+                className="btn-outline border-white/30 text-white hover:bg-white/10 hover:border-white text-center"
+              >
+                {t.storefront.howItWorks}
+              </Link>
+            </div>
+
+            {/* Trust Badges - Clean row */}
+            <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-xs font-medium text-slate-300 animate-fade-in stagger-4">
+              <TrustBadge
+                icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="M9 12l2 2 4-4" /></svg>}
+                label={t.storefront.trustPricing}
+              />
+              <TrustBadge
+                icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23" /><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" /></svg>}
+                label={t.storefront.trustCash}
+              />
+              <TrustBadge
+                icon={<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M8 21h8" /><path d="M12 17v4" /></svg>}
+                label={t.storefront.trustUpdates}
+              />
+            </div>
+          </div>
+
+          {/* Right Visual - Asymmetric, distinctive */}
+          <div className="relative mx-auto w-full max-w-lg animate-float">
+            <div className="absolute -inset-5 rounded-[2.5rem] bg-primary/10 blur-2xl" aria-hidden="true" />
+            <div className="relative rounded-[2rem] border border-white/10 bg-white/[.06] p-5 shadow-2xl backdrop-blur sm:p-7">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-sky-200">{t.storefront.wayTitle}</p>
+                  <p className="mt-1 text-xl font-bold text-white">{t.storefront.waySubtitle}</p>
+                </div>
+                <span className="inline-flex items-center justify-center size-12 rounded-2xl bg-primary/25 text-2xl text-sky-200 animate-bounce-subtle">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div className="mt-7 space-y-3">
+                {[
+                  ["01", t.storefront.choose, t.storefront.chooseDescription],
+                  ["02", t.storefront.briefStep, t.storefront.briefStepDescription],
+                  ["03", t.storefront.deliveryStep, t.storefront.deliveryStepDescription],
+                ].map(([n, title, description]) => (
+                  <div key={n} className="flex gap-4 rounded-2xl border border-white/5 bg-white/[.04] p-4 group transition-all hover:border-primary/30 hover:bg-white/10">
+                    <span className="inline-flex items-center justify-center shrink-0 size-10 rounded-xl bg-primary/25 text-xs font-bold text-sky-100">
+                      {n}
+                    </span>
+                    <div>
+                      <h2 className="font-semibold text-white group-hover:text-sky-100 transition-colors">{title}</h2>
+                      <p className="mt-1 text-sm leading-6 text-slate-300">{description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 flex items-center justify-between rounded-xl bg-gold/10 border border-gold/20 px-4 py-3 text-sm">
+                <span className="text-gold/90">{t.storefront.paymentMethod}</span>
+                <span className="font-semibold text-gold">{t.storefront.cashOnly}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Popular Services - Asymmetric Grid: 8-col featured + 2x4-col */}
+      <section className="section-default animate-featured-enter">
+        <div className="container-custom">
+          <SectionHeader
+            kicker={t.storefront.popular}
+            title={t.storefront.returning}
+            action={
+              <Link href="/services" className="btn-link">
+                {t.storefront.browse}
+                <span aria-hidden="true">→</span>
+              </Link>
+            }
+          />
+          {featured.length ? (
+            <div className="mt-8 featured-grid">
+              {/* Main featured - 8 cols on lg */}
+              <div className="featured-main">
+                <ProductCard
+                  product={featured[0]}
+                  currency={settings.currency}
+                  dictionary={t}
+                  featured={true}
+                />
+              </div>
+              {/* Side cards - 2x4 cols */}
+              <div className="featured-side">
+                {featured.slice(1, 3).map((product, idx) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    currency={settings.currency}
+                    dictionary={t}
+                  />
+                ))}
+              </div>
+              {/* Remaining in grid */}
+              <div className="lg:col-span-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {featured.slice(3).map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    currency={settings.currency}
+                    dictionary={t}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : (
+            <EmptyState
+              icon={
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-8">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <path d="M21 15l-5-5L5 17" />
+                </svg>
+              }
+              title={t.storefront.servicesPreparing}
+              description={t.storefront.checkBackSoon}
+              action={
+                <Link href="/services" className="btn-primary">
+                  {t.storefront.exploreServices}
+                </Link>
+              }
+            />
+          )}
+        </div>
+      </section>
+
+      {/* Categories - Horizontal scroll pills */}
+      {categories.length > 0 && (
+        <section className="border-y border-border/20 bg-surface animate-category-enter">
+          <div className="container-custom py-14">
+            <SectionHeader
+              kicker={t.storefront.findStartingPoint}
+              title={t.storefront.exploreByCategory}
+            />
+            <div className="mt-7 category-pills" role="list" aria-label={t.storefront.categories}>
+              {categories.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                  dictionary={t}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* How It Works - Timeline layout */}
+      <section id="how-it-works" className="section-default">
+        <div className="container-custom">
+          <SectionHeader
+            kicker={t.storefront.straightforward}
+            title={t.storefront.howItWorks}
+            description={t.storefront.howDescription}
+          />
+          <div className="mt-10 timeline">
+            {[
+              {
+                step: 1,
+                title: t.storefront.browseStep,
+                description: t.storefront.browseStepDescription,
+                icon: (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-6">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                  </svg>
+                ),
+              },
+              {
+                step: 2,
+                title: t.storefront.briefStep,
+                description: t.storefront.briefStepDescription,
+                icon: (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-6">
+                    <path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <polyline points="10 9 9 9 8 9" />
+                  </svg>
+                ),
+              },
+              {
+                step: 3,
+                title: t.storefront.deliveryStep,
+                description: t.storefront.deliveryStepDescription,
+                icon: (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-6">
+                    <path d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                ),
+              },
+            ].map((item, idx) => (
+              <TimelineItem
+                key={item.step}
+                step={item.step}
+                title={item.title}
+                description={item.description}
+                icon={item.icon}
+                isLast={idx === 2}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Reviews */}
+      <section className="bg-primary/5 dark:bg-primary/10">
+        <div className="container-custom py-16">
+          <SectionHeader
+            kicker={t.storefront.fromCommunity}
+            title={t.storefront.goodWorkSpeaks}
+            action={
+              <Link href={accountHref} className="btn-link">
+                {user ? t.storefront.yourAccount : t.storefront.joinCommunity}
+                <span aria-hidden="true">→</span>
+              </Link>
+            }
+          />
+          {reviews.length ? (
+            <div className="mt-7 grid gap-4 md:grid-cols-3">
+              {reviews.map((review) => (
+                <ReviewCard key={review.id} review={review} dictionary={t} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState
+              icon={
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-8">
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 00-3-3.87" />
+                  <path d="M16 3.13a4 4 0 010 7.75" />
+                </svg>
+              }
+              title={t.storefront.goodWorkSpeaks}
+              description={t.storefront.reviewsEmpty}
+            />
+          )}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="section-compact">
+        <div className="container-custom">
+          <SectionHeader
+            kicker={t.storefront.questionsAnswered}
+            title={t.storefront.fewHelpfulDetails}
+          />
+          <div className="mt-8 divide-y divide-border/20 max-w-3xl">
+            {localizedFaqs.map(([question, answer]) => (
+              <FAQItem key={question} question={question} answer={answer} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <Footer storeName={settings.storeName} dictionary={t} accountHref={accountHref} />
+    </main>
+  );
+}

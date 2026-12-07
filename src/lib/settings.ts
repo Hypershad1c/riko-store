@@ -5,12 +5,12 @@ import { databaseIsConfigured } from "@/lib/database";
 export const defaultSettings = {
   storeName: "Studio",
   currency: "USD",
-  primaryColor: "#0466C8",
-  primaryHover: "#0353A4",
-  darkColor: "#001845",
-  textColor: "#33415C",
-  mutedColor: "#5C677D",
-  borderColor: "#979DAC",
+  primaryColor: "#059669",
+  primaryHover: "#047857",
+  darkColor: "#0f172a",
+  textColor: "#1e293b",
+  mutedColor: "#64748b",
+  borderColor: "#e2e8f0",
 };
 
 const colorPattern = /^#[\da-f]{6}$/i;
@@ -38,7 +38,7 @@ export function themeStyle(settings: typeof defaultSettings) {
   return {
     "--color-primary": settings.primaryColor,
     "--color-primary-hover": settings.primaryHover,
-    "--color-dark": settings.darkColor,
+    "--color-dark-bg": settings.darkColor,
     "--color-ink": settings.textColor,
     "--color-muted": settings.mutedColor,
     "--color-border": settings.borderColor,

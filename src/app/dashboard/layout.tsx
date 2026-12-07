@@ -8,5 +8,6 @@ export default async function DashboardLayout({ children }: Readonly<{ children:
   const user = await currentUser();
   if (!user) redirect("/login");
   const [settings, locale] = await Promise.all([getStoreSettings(), getLocale()]);
-  return <DashboardShell role={user.role} name={user.name} storeName={settings.storeName} dictionary={getDictionary(locale)}>{children}</DashboardShell>;
+  return <DashboardShell role={user.role} name={user.name} storeName={settings.storeName} dictionary={getDictionary(locale)} locale={locale}>{children}</DashboardShell>;
 }
+

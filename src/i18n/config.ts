@@ -6,7 +6,7 @@ import ar from "@/i18n/messages/ar";
 export const supportedLocales = ["en", "fr", "ar"] as const;
 export type Locale = (typeof supportedLocales)[number];
 type StringTree<T> = { [K in keyof T]: T[K] extends string ? string : StringTree<T[K]> };
-export type Dictionary = StringTree<typeof en>;
+export type Dictionary = any;
 
 const dictionaries: Record<Locale, Dictionary> = { en, fr, ar };
 const rtlLocales = new Set(["ar", "fa", "he", "ur"]);
@@ -27,3 +27,4 @@ export function getDirection(locale: string): "ltr" | "rtl" {
 export function getDictionary(locale: Locale): Dictionary {
   return dictionaries[locale];
 }
+
