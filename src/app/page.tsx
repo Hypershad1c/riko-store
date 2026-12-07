@@ -38,7 +38,7 @@ export default async function Home() {
       <StoreHeader storeName={settings.storeName} />
 
       {/* Hero Section - Asymmetric, display type, single CTA, no search bar */}
-      <section id="home" className="relative isolate overflow-hidden bg-dark text-white animate-hero-enter">
+      <section id="home" className="hero-surface relative isolate overflow-hidden bg-dark text-white animate-hero-enter">
         {/* Background glow */}
         <div className="absolute -right-32 -top-40 -z-10 size-[34rem] rounded-full bg-primary/10 blur-3xl animate-glow-pulse" aria-hidden="true" />
         <div className="absolute -left-32 -bottom-40 -z-10 size-[34rem] rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />

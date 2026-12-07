@@ -1,11 +1,12 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Role } from "@prisma/client";
 import type { Dictionary, Locale } from "@/i18n/config";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/design-system";
 
 const nav = [
@@ -37,6 +38,7 @@ export function DashboardShell({
 }) {
   const [message, setMessage] = useState("");
   const router = useRouter();
+  const pathname = usePathname();
 
   async function signOut() {
     const response = await fetch("/api/auth/logout", { method: "POST" });
@@ -47,11 +49,11 @@ export function DashboardShell({
   const allowedNav = nav.filter((item) => rank[role] >= rank[item.min]);
 
   return (
-    <div className="min-h-screen bg-background lg:flex">
+    <div className="dashboard-shell min-h-screen bg-background lg:flex">
       {/* Sidebar */}
       <aside className={cn(
-        "bg-dark text-white lg:w-64 lg:flex lg:flex-col",
-        "transition-all duration-300"
+        "dashboard-sidebar z-[var(--z-sticky)] w-full border-b border-white/10 bg-dark text-white",
+        "lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r"
       )}>
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-5 py-5 border-b border-white/10">
@@ -72,26 +74,32 @@ export function DashboardShell({
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1" aria-label="Dashboard navigation">
-          {allowedNav.map((item) => (
+        <nav className="dashboard-nav flex gap-1 overflow-x-auto px-3 py-3 lg:flex-1 lg:flex-col lg:space-y-1 lg:overflow-y-auto lg:px-3 lg:py-5" aria-label="Dashboard navigation">
+          {allowedNav.map((item) => {
+            const active = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"));
+            return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
-                "transition-all duration-200",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"
+                "dashboard-nav-link flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
+                active
+                  ? "bg-white/12 text-white ring-1 ring-inset ring-white/10"
+                  : "text-white/70 hover:bg-white/8 hover:text-white",
+                "transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"
               )}
             >
               <span className={cn(
-                "inline-flex items-center justify-center size-5 transition-colors",
-                "text-white/60"
+                "inline-flex size-5 shrink-0 items-center justify-center transition-colors",
+                active ? "text-emerald-200" : "text-white/55"
               )}>
                 {item.icon}
               </span>
-              <span className="truncate text-white/75 hover:text-white">{dictionary.dashboard[item.key]}</span>
+              <span className="truncate">{dictionary.dashboard[item.key]}</span>
             </Link>
-          ))}
+            );
+          })}
         </nav>
 
         {/* User Section */}
@@ -117,8 +125,21 @@ export function DashboardShell({
       </aside>
 
       {/* Main Content */}
-      <main className="min-w-0 flex-1">
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-7 lg:px-10">
+      <main className="dashboard-main min-w-0 flex-1">
+        <div className="dashboard-content mx-auto max-w-7xl px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
+          <div className="dashboard-topbar mb-7 flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">{dictionary.dashboard.overview}</p>
+              <p className="mt-1 truncate text-sm font-semibold text-ink">{storeName}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Link href="/" className="dashboard-store-link inline-flex items-center gap-2 rounded-xl border border-border/50 px-3 py-2 text-sm font-medium text-muted hover:border-primary/30 hover:text-ink">
+                <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5v10h13v-10M9.5 19.5v-6h5v6"/></svg>
+                <span>{dictionary.common.home}</span>
+              </Link>
+              <ThemeToggle />
+            </div>
+          </div>
           {message && (
             <div
               role="alert"
@@ -159,7 +180,7 @@ export function PageHeading({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 border-b border-border/20 pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <div className="dashboard-page-heading mb-8 flex flex-col gap-4 border-b border-border/35 pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">{eyebrow}</p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-ink">{title}</h1>

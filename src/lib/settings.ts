@@ -5,8 +5,8 @@ import { databaseIsConfigured } from "@/lib/database";
 export const defaultSettings = {
   storeName: "Studio",
   currency: "USD",
-  primaryColor: "#059669",
-  primaryHover: "#047857",
+  primaryColor: "#087f5b",
+  primaryHover: "#066548",
   darkColor: "#0f172a",
   textColor: "#1e293b",
   mutedColor: "#64748b",
@@ -36,11 +36,11 @@ export async function getStoreSettings() {
 
 export function themeStyle(settings: typeof defaultSettings) {
   return {
-    "--color-primary": settings.primaryColor,
-    "--color-primary-hover": settings.primaryHover,
-    "--color-dark-bg": settings.darkColor,
-    "--color-ink": settings.textColor,
-    "--color-muted": settings.mutedColor,
-    "--color-border": settings.borderColor,
+    "--store-primary": settings.primaryColor,
+    "--store-primary-hover": settings.primaryHover,
+    "--store-dark": settings.darkColor,
+    "--store-text": settings.textColor,
+    "--store-muted": settings.mutedColor,
+    "--store-border": settings.borderColor,
   } as CSSProperties;
 }
