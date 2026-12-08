@@ -41,3 +41,36 @@
 - [ ] Test light and dark themes, mobile layouts, keyboard navigation, and reduced motion.
 - [x] Add or update tests for filtering, pagination, exports, and order-status edge cases.
 - [x] Run the production build, targeted lint, and security tests before merging.
+
+## Additional requested work
+
+### 5. Add a verified client test user
+
+- [ ] Create a dedicated verified `CLIENT` account for manual end-to-end testing.
+- [ ] Use the account to manually test client-facing flows without storing its password in the repository.
+
+### 6. Add an admin service-status page
+
+- [ ] Add an admin-only page showing the health/status of each configured service, starting with Cloudinary.
+- [ ] Show availability, last-checked time, and useful diagnostic details without exposing API keys or other secrets.
+
+### 7. Add a safe staging test environment
+
+- [ ] Create an isolated non-production environment with sample orders across every status and both paid/unpaid states.
+- [ ] Keep test data and actions isolated from production customer and order data.
+
+### 8. Add an end-to-end order test checklist
+
+- [ ] Document and manually test the client-to-seller flow: place an order, confirm it, deliver it, record payment, and verify the customer-facing updates.
+
+### 9. Add an order activity timeline
+
+- [ ] Show order status changes, payment updates, messages, and the team member responsible for each event.
+
+### 10. Check notification delivery
+
+- [ ] Add a safe way to test order emails and customer notifications and show delivery failures clearly.
+
+### 11. Verify backups and restoration
+
+- [ ] Document and test how to back up and restore store data, including a recovery check in the staging environment.
