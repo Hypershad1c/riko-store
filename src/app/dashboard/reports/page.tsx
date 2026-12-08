@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 import type { Prisma } from "@prisma/client";
@@ -7,8 +6,17 @@ import { prisma } from "@/lib/prisma";
 import { PageHeading } from "@/components/dashboard-shell";
 import { getDictionary, getLocale } from "@/i18n/config";
 import { formatMoney } from "@/lib/money";
+import { ReportCsvExport } from "@/components/report-csv-export";
 
 const MAX_POINTS = 30;
+
+function reportDate(value: string | undefined, fallback: Date, endOfDay = false): Date {
+  if (!value) return fallback;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return fallback;
+  if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(value)) parsed.setUTCHours(23, 59, 59, 999);
+  return parsed;
+}
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; interval?: string; customer?: string }> }) {
   const user = await currentUser();
@@ -19,8 +27,9 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const locale = await getLocale();
   const t = getDictionary(locale);
 
-  const from = params.from ? new Date(params.from) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-  const to = params.to ? new Date(params.to) : new Date();
+  const now = new Date();
+  const from = reportDate(params.from, new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000));
+  const to = reportDate(params.to, now, true);
   const interval = params.interval === "week" ? "week" : params.interval === "month" ? "month" : "day";
   const customer = params.customer?.trim().slice(0, 100) || "";
 
@@ -34,14 +43,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
     ];
   }
 
-  const [orders, products] = await Promise.all([
-    prisma.order.findMany({
-      where,
-      orderBy: { createdAt: "asc" },
-      select: { id: true, total: true, currency: true, status: true, paid: true, createdAt: true },
-    }),
-    prisma.product.count({ where: { deletedAt: null } }),
-  ]);
+  const orders = await prisma.order.findMany({
+    where,
+    orderBy: { createdAt: "asc" },
+    select: { id: true, buyerName: true, total: true, currency: true, status: true, paid: true, createdAt: true },
+  });
 
   // Group by currency
   const byCurrency = new Map<string, { orders: typeof orders; total: number; paid: number; unpaid: number; cancelled: number; delivered: number }>();
@@ -82,21 +88,18 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
   const series = Array.from(buckets.values()).sort((a, b) => a.date.getTime() - b.date.getTime()).slice(-MAX_POINTS);
 
-  // CSV export
-  function exportCSV() {
-    const rows = [
-      [t.shop.date, t.shop.total, t.shop.services, t.order.paid, t.order.unpaid].join(","),
-      ...series.map(s => [s.date.toISOString().split("T")[0], s.total.toFixed(2), s.count, s.paid.toFixed(2), s.unpaid.toFixed(2)].join(",")),
-    ];
-    const csv = rows.join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `report-${from.toISOString().split("T")[0]}-${to.toISOString().split("T")[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  const csvRows = [
+    ["Order ID", t.dashboard.orderCustomer, t.dashboard.orderStatus, t.dashboard.orderPayment, t.dashboard.orderTotal, "Currency", t.dashboard.orderDate],
+    ...orders.map((order) => [
+      order.id,
+      order.buyerName || "",
+      order.status,
+      order.paid ? t.order.paid : t.order.unpaid,
+      Number(order.total).toFixed(2),
+      order.currency,
+      order.createdAt.toISOString(),
+    ]),
+  ];
 
   const chartWidth = Math.max(600, series.length * 40);
   const maxTotal = Math.max(...series.map(x => x.total), 1);
@@ -194,21 +197,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </div>
       </div>
 
-      {/* CSV Export */}
-      <div className="mt-6 rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-[var(--color-ink)]">{t.shop.export || "Export Data"}</h3>
-            <p className="text-sm text-[var(--color-muted)]">{t.shop.exportDescription || "Download the current filtered order data as CSV."}</p>
-          </div>
-          <button
-            onClick={exportCSV}
-            className="rounded-xl border border-[var(--color-border)]/40 px-5 py-2.5 font-semibold text-[var(--color-muted)] transition hover:text-[var(--color-ink)] hover:border-[var(--color-primary)]"
-          >
-            {t.shop.export || "Download CSV"}
-          </button>
-        </div>
-      </div>
+      <ReportCsvExport
+        rows={csvRows}
+        filename={`report-${from.toISOString().split("T")[0]}-${to.toISOString().split("T")[0]}.csv`}
+        label={t.shop.export || "Download CSV"}
+        description={t.shop.exportDescription || "Download the currently filtered orders as CSV."}
+      />
     </>
   );
 }

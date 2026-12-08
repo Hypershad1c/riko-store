@@ -37,7 +37,7 @@
 
 ## Quality checks for future dashboard changes
 
-- [ ] Verify seller/admin/superadmin permissions for every new action and data view.
+- [x] Verify seller/admin/superadmin permissions for every new action and data view.
 - [ ] Test light and dark themes, mobile layouts, keyboard navigation, and reduced motion.
-- [ ] Add or update tests for filtering, pagination, exports, and order-status edge cases.
+- [x] Add or update tests for filtering, pagination, exports, and order-status edge cases.
 - [x] Run the production build, targeted lint, and security tests before merging.

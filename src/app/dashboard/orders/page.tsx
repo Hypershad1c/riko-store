@@ -5,7 +5,8 @@ import { currentUser, hasRole } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { PageHeading } from '@/components/dashboard-shell';
 import { formatMoney } from '@/lib/money';
-import { getDictionary, getLocale } from '@/i18n/config';
+import { getDictionary, getLocale, type Dictionary } from '@/i18n/config';
+import { buildOrderWhere, getOrderPageWindow, isOrderStatus } from '@/lib/dashboard-quality';
 
 const PAGE_SIZE = 25;
 
@@ -22,13 +23,7 @@ type SearchParams = Promise<{
   overdueDays?: string;
 }>;
 
-function parseDate(value?: string): Date | undefined {
-  if (!value) return undefined;
-  const d = new Date(value);
-  return isNaN(d.getTime()) ? undefined : d;
-}
-
-function statusOptions(t: any) {
+function statusOptions(t: Dictionary) {
   return [
     { value: '', label: t.common.all },
     { value: 'NOT_CONFIRMED', label: t.order.notConfirmed },
@@ -39,7 +34,7 @@ function statusOptions(t: any) {
   ];
 }
 
-function paymentOptions(t: any) {
+function paymentOptions(t: Dictionary) {
   return [
     { value: '', label: t.common.all },
     { value: 'paid', label: t.order.paid },
@@ -47,7 +42,7 @@ function paymentOptions(t: any) {
   ];
 }
 
-function sortOptions(t: any) {
+function sortOptions(t: Dictionary) {
   return [
     { value: 'createdAt-desc', label: t.shop.featured },
     { value: 'createdAt-asc', label: t.shop.priceLow },
@@ -66,92 +61,51 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
 
   const q = params.q?.trim().slice(0, 100) || '';
   const customer = params.customer?.trim().slice(0, 100) || '';
-  const status = params.status && ['NOT_CONFIRMED', 'CONFIRMED', 'DELIVERED', 'REFUSE_DELIVERY', 'CANCELLED'].includes(params.status)
-    ? params.status
-    : undefined;
+  const status = isOrderStatus(params.status) ? params.status : undefined;
   const payment = params.payment === 'paid' ? true : params.payment === 'unpaid' ? false : undefined;
-  const from = parseDate(params.from);
-  const to = parseDate(params.to);
-  const page = Math.max(1, parseInt(params.page || '1', 10));
   const sort = params.sort === 'createdAt-asc' ? { createdAt: 'asc' as const }
     : params.sort === 'total-desc' ? { total: 'desc' as const }
     : { createdAt: 'desc' as const };
 
-  const attention = params.attention && ['needs_confirmation', 'not_delivered', 'overdue', 'unread_messages'].includes(params.attention)
+  const attention = params.attention && ['needs_confirmation', 'not_delivered', 'overdue'].includes(params.attention)
     ? params.attention
     : undefined;
-  const overdueDays = params.overdueDays ? Math.max(1, parseInt(params.overdueDays, 10)) : 14;
-
-  const where: any = {};
-  if (q) {
-    where.OR = [
-      { id: { contains: q, mode: 'insensitive' } },
-      { buyerName: { contains: q, mode: 'insensitive' } },
-      { buyerEmail: { contains: q, mode: 'insensitive' } },
-    ];
-  }
-  if (customer) {
-    where.AND = [...(where.AND || []), { OR: [
-      { buyerName: { contains: customer, mode: 'insensitive' } },
-      { buyerEmail: { contains: customer, mode: 'insensitive' } },
-    ] }];
-  }
-  if (status) where.status = status;
-  if (payment !== undefined) where.paid = payment;
-  if (from || to) {
-    where.createdAt = {};
-    if (from) where.createdAt.gte = from;
-    if (to) where.createdAt.lte = to;
-  }
-
-  // Attention filter
-  if (attention === 'needs_confirmation') {
-    where.status = 'NOT_CONFIRMED';
-  } else if (attention === 'not_delivered') {
-    where.status = { in: ['NOT_CONFIRMED', 'CONFIRMED'] };
-  } else if (attention === 'overdue') {
-    const overdueDate = new Date(Date.now() - overdueDays * 24 * 60 * 60 * 1000);
-    where.createdAt = { lte: overdueDate };
-    where.status = { in: ['NOT_CONFIRMED', 'CONFIRMED'] };
-  } else if (attention === 'unread_messages') {
-    // This would need a subquery - for now we'll handle it differently
-    where.status = { in: ['NOT_CONFIRMED', 'CONFIRMED'] };
-  }
+  const parsedOverdueDays = Number.parseInt(params.overdueDays || '14', 10);
+  const overdueDays = Number.isFinite(parsedOverdueDays) ? Math.min(365, Math.max(1, parsedOverdueDays)) : 14;
+  const where = buildOrderWhere({ q, customer, status, payment: params.payment, from: params.from, to: params.to, attention, overdueDays: String(overdueDays) });
+  const requestNow = new Date();
 
   // Fetch alert counts for the dashboard
-  const [statusCounts, overdueCount] = await Promise.all([
+  const [statusCounts, overdueCount, totalCount] = await Promise.all([
     prisma.order.groupBy({
       by: ['status'],
       where: { status: { in: ['NOT_CONFIRMED', 'CONFIRMED'] } },
       _count: { status: true },
     }),
     prisma.order.count({
-      where: {
-        status: { in: ['NOT_CONFIRMED', 'CONFIRMED'] },
-        createdAt: { lte: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) },
-      },
+      where: buildOrderWhere({ attention: 'overdue', overdueDays: '14' }, requestNow),
     }),
+    prisma.order.count({ where }),
   ]);
 
   const needsConfirmationCount = statusCounts.find(a => a.status === 'NOT_CONFIRMED')?._count.status || 0;
   const confirmedCount = statusCounts.find(a => a.status === 'CONFIRMED')?._count.status || 0;
   const notDeliveredCount = needsConfirmationCount + confirmedCount;
 
-  const [orders, totalCount] = await Promise.all([
-    prisma.order.findMany({
-      where,
-      orderBy: sort,
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
-      include: { buyer: { select: { name: true, email: true } }, items: true },
-    }),
-    prisma.order.count({ where }),
-  ]);
-
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  const { page, skip, take, totalPages } = getOrderPageWindow(params.page, totalCount, PAGE_SIZE);
+  const orders = await prisma.order.findMany({
+    where,
+    orderBy: sort,
+    skip,
+    take,
+    include: { buyer: { select: { name: true, email: true } }, items: true },
+  });
 
   function buildHref(overrides: Record<string, string | undefined>) {
-    const sp = new URLSearchParams(params as any);
+    const sp = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (typeof value === 'string' && value) sp.set(key, value);
+    }
     for (const [key, value] of Object.entries(overrides)) {
       if (value === undefined || value === '') sp.delete(key);
       else sp.set(key, value);
@@ -402,7 +356,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
         ) : (
           <div className="p-12 text-center">
             <p className="text-[var(--color-muted)]">{t.dashboard.noOrders}</p>
-            {(q || status || payment || from || to) && (
+            {(q || customer || status || payment !== undefined || params.from || params.to || attention) && (
               <Link
                 href="/dashboard/orders"
                 className="mt-3 inline-block text-sm font-semibold text-[var(--color-primary)] hover:underline"
