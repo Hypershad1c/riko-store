@@ -287,7 +287,7 @@ async function seedStaging() {
     { buyer: client,  items: [lineItem("logo"), lineItem("brand")], status: OrderStatus.CONFIRMED, paid: true, requirements: "Logo + brand identity package" },
   ];
 
-  const orders = [];
+  const orders: Awaited<ReturnType<typeof createOrder>>[] = [];
   for (const spec of orderSpecs) {
     orders.push(await createOrder(spec));
   }
