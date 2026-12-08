@@ -51,8 +51,8 @@
 
 ### 6. Add an admin service-status page
 
-- [ ] Add an admin-only page showing the health/status of each configured service, starting with Cloudinary.
-- [ ] Show availability, last-checked time, and useful diagnostic details without exposing API keys or other secrets.
+- [x] Add an admin-only page showing the health/status of each configured service, starting with Cloudinary.
+- [x] Show availability, last-checked time, and useful diagnostic details without exposing API keys or other secrets.
 
 ### 7. Add a safe staging test environment
 
@@ -74,3 +74,4 @@
 ### 11. Verify backups and restoration
 
 - [ ] Document and test how to back up and restore store data, including a recovery check in the staging environment.
+
