@@ -1,0 +1,1 @@
+﻿const fs = require('fs'); const content = require('fs').readFileSync('C:/Users/Shadic/e-commerce-website/en-content.txt', 'utf8'); fs.writeFileSync('C:/Users/Shadic/e-commerce-website/src/i18n/messages/en.ts', content, 'utf8'); console.log('Done writing en.ts');

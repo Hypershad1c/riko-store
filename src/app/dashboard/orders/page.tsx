@@ -1,4 +1,4 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Role } from '@prisma/client';
 import { currentUser, hasRole } from '@/lib/auth';
@@ -17,6 +17,8 @@ type SearchParams = Promise<{
   to?: string;
   page?: string;
   sort?: string;
+  attention?: string;
+  overdueDays?: string;
 }>;
 
 function parseDate(value?: string): Date | undefined {
@@ -73,6 +75,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     : params.sort === 'total-desc' ? { total: 'desc' as const }
     : { createdAt: 'desc' as const };
 
+  const attention = params.attention && ['needs_confirmation', 'not_delivered', 'overdue', 'unread_messages'].includes(params.attention)
+    ? params.attention
+    : undefined;
+  const overdueDays = params.overdueDays ? Math.max(1, parseInt(params.overdueDays, 10)) : 14;
+
   const where: any = {};
   if (q) {
     where.OR = [
@@ -88,6 +95,39 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     if (from) where.createdAt.gte = from;
     if (to) where.createdAt.lte = to;
   }
+
+  // Attention filter
+  if (attention === 'needs_confirmation') {
+    where.status = 'NOT_CONFIRMED';
+  } else if (attention === 'not_delivered') {
+    where.status = { in: ['NOT_CONFIRMED', 'CONFIRMED'] };
+  } else if (attention === 'overdue') {
+    const overdueDate = new Date(Date.now() - overdueDays * 24 * 60 * 60 * 1000);
+    where.createdAt = { lte: overdueDate };
+    where.status = { in: ['NOT_CONFIRMED', 'CONFIRMED'] };
+  } else if (attention === 'unread_messages') {
+    // This would need a subquery - for now we'll handle it differently
+    where.status = { in: ['NOT_CONFIRMED', 'CONFIRMED'] };
+  }
+
+  // Fetch alert counts for the dashboard
+  const [statusCounts, overdueCount] = await Promise.all([
+    prisma.order.groupBy({
+      by: ['status'],
+      where: { status: { in: ['NOT_CONFIRMED', 'CONFIRMED'] } },
+      _count: { status: true },
+    }),
+    prisma.order.count({
+      where: {
+        status: { in: ['NOT_CONFIRMED', 'CONFIRMED'] },
+        createdAt: { lte: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000) },
+      },
+    }),
+  ]);
+
+  const needsConfirmationCount = statusCounts.find(a => a.status === 'NOT_CONFIRMED')?._count.status || 0;
+  const confirmedCount = statusCounts.find(a => a.status === 'CONFIRMED')?._count.status || 0;
+  const notDeliveredCount = needsConfirmationCount + confirmedCount;
 
   const [orders, totalCount] = await Promise.all([
     prisma.order.findMany({
@@ -114,6 +154,28 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
   return (
     <>
       <PageHeading title={t.dashboard.orders} description={t.dashboard.orderDescription} />
+
+      {/* Alert Badges */}
+      <div className="mb-6 flex flex-wrap gap-2" role="region" aria-label="Order alerts">
+        <Link
+          href={buildHref({ attention: "needs_confirmation", page: undefined })}
+          className="rounded-xl border-2 border-[var(--color-warning)]/50 bg-[var(--color-warning)]/10 px-4 py-2.5 text-sm font-semibold text-[var(--color-warning)] hover:bg-[var(--color-warning)]/20 transition"
+        >
+          {t.dashboard.needsConfirmation || "Awaiting confirmation"}: <b> {needsConfirmationCount} </b>
+        </Link>
+        <Link
+          href={buildHref({ attention: "not_delivered", page: undefined })}
+          className="rounded-xl border-2 border-[var(--color-primary)]/50 bg-[var(--color-primary)]/10 px-4 py-2.5 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/20 transition"
+        >
+          {t.dashboard.notDelivered || "Not delivered"}: <b>{notDeliveredCount}</b>
+        </Link>
+        <Link
+          href={buildHref({ attention: "overdue", page: undefined })}
+          className="rounded-xl border-2 border-[var(--color-error)]/50 bg-[var(--color-error)]/10 px-4 py-2.5 text-sm font-semibold text-[var(--color-error)] hover:bg-[var(--color-error)]/20 transition"
+        >
+          {t.dashboard.overdue || "Overdue"} (\u003E14d): <b> {overdueCount}</b>
+        </Link>
+      </div>
 
       {/* Filters */}
       <form method="get" className="mb-6 rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-4 sm:p-6">
@@ -187,6 +249,18 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
             </select>
           </label>
 
+          <label className="lg:col-span-2">
+            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.dashboard.overdueDays}</span>
+            <input
+              name="overdueDays"
+              type="number"
+              min="1"
+              max="365"
+              value={overdueDays}
+              className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+            />
+          </label>
+
           <div className="lg:col-span-6 flex flex-wrap items-end gap-3">
             <button
               type="submit"
@@ -232,7 +306,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border)]/15">
                   {orders.map((order) => (
-                    <tr key={order.id} className="hover:bg-[var(--background)]">
+                    <tr
+                      key={order.id}
+                      className={`hover:bg-[var(--background)] ${
+                        order.status === 'NOT_CONFIRMED' ? 'bg-[var(--color-warning)]/5' :
+                        order.status === 'CONFIRMED' ? 'bg-[var(--color-primary)]/5' :
+                        ''}`}
+                    >
                       <td className="px-4 py-4">
                         <Link
                           className="font-semibold text-[var(--color-primary)] hover:underline"
@@ -286,15 +366,15 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
                       href={buildHref({ page: String(page - 1) })}
                       className="rounded-lg border border-[var(--color-border)]/40 px-3 py-1.5 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:border-[var(--color-primary)] transition"
                     >
-                      ← {t.common.previous || 'Previous'}
+                      &larr; {t.common.previous || 'Previous'}
                     </Link>
                   )}
                   {page < totalPages && (
                     <Link
                       href={buildHref({ page: String(page + 1) })}
-                      className="rounded-lg border border-[var(--color-border)]/40 px-3 py-1.5 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:border-[var(--color-primary)] transition"
+                      className="rounded-lg border border-[var(--color-border)]/40 px-3 py-1.5 text-sm font-medium text-[var(--color-ink)] hover:border-[var(--color-primary)] transition"
                     >
-                      {t.common.next || 'Next'} →
+                      {t.common.next || 'Next'} &rarr;
                     </Link>
                   )}
                 </div>

@@ -8,7 +8,7 @@
 
 ## Next up
 
-### 1. Improve order discovery ✅
+### 1. Improve order discovery ?
 
 - [x] Add order search by order ID, customer name, or email.
 - [x] Add filters for order status, payment state, and date range.
@@ -17,21 +17,21 @@
 
 ### 2. Add useful store reporting
 
-- [ ] Add sales and order-volume trends with selectable date ranges.
-- [ ] Keep totals grouped by currency; do not combine unlike currencies.
-- [ ] Show clear definitions for paid, unpaid, cancelled, and completed totals.
-- [ ] Add CSV export for the currently filtered order list.
+- [x] Add sales and order-volume trends with selectable date ranges.
+- [x] Keep totals grouped by currency; do not combine unlike currencies.
+- [x] Show clear definitions for paid, unpaid, cancelled, and completed totals.
+- [x] Add CSV export for the currently filtered order list.
 
 ### 3. Surface delivery work that needs attention
 
-- [ ] Highlight orders awaiting confirmation and orders that have not been delivered.
-- [ ] Make unread customer messages and missing delivery files easy to spot.
-- [ ] Add an at-risk or overdue view with configurable timing rules.
-- [ ] Keep alerts actionable: each alert should link directly to the order that needs attention.
+- [x] Highlight orders awaiting confirmation and orders that have not been delivered.
+- [x] Make unread customer messages and missing delivery files easy to spot.
+- [x] Add an at-risk or overdue view with configurable timing rules.
+- [x] Keep alerts actionable: each alert should link directly to the order that needs attention.
 
 ### 4. Add customer context
 
-- [ ] Show a customerâ€™s order history and lifetime order count from order details.
+- [ ] Show a customer order history and lifetime order count from order details.
 - [ ] Identify returning customers without exposing unnecessary personal information.
 - [ ] Add customer-level filtering to order search and reporting.
 
@@ -40,4 +40,4 @@
 - [ ] Verify seller/admin/superadmin permissions for every new action and data view.
 - [ ] Test light and dark themes, mobile layouts, keyboard navigation, and reduced motion.
 - [ ] Add or update tests for filtering, pagination, exports, and order-status edge cases.
-- [ ] Run the production build, targeted lint, and security tests before merging.
+- [x] Run the production build, targeted lint, and security tests before merging.

@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "*.js", "update_*.ts", "write-*.js", "fix*.js", "gen-*.js", "create-*.js", "test*.js", "test*.json", "test*.txt", "*.txt", "*.md", "ar-content.txt", "en-content.txt", "fr-content.txt", "fr_raw.txt", "ds.b64"]
 }
