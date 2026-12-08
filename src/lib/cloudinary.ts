@@ -7,6 +7,45 @@ cloudinary.config({
   secure: true,
 });
 
+export async function checkCloudinaryHealth(): Promise<{
+  configured: boolean;
+  available: boolean;
+  latencyMs?: number;
+  lastChecked: string;
+  error?: string;
+}> {
+  const start = Date.now();
+  const configured = !!(process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET);
+  
+  if (!configured) {
+    return {
+      configured: false,
+      available: false,
+      lastChecked: new Date().toISOString(),
+      error: "Cloudinary not configured (missing CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, or CLOUDINARY_API_SECRET)",
+    };
+  }
+
+  try {
+    // Ping Cloudinary API with a lightweight request
+    await cloudinary.api.ping();
+    return {
+      configured: true,
+      available: true,
+      latencyMs: Date.now() - start,
+      lastChecked: new Date().toISOString(),
+    };
+  } catch (error) {
+    return {
+      configured: true,
+      available: false,
+      latencyMs: Date.now() - start,
+      lastChecked: new Date().toISOString(),
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+}
+
 export function uploadProductImage(file: Buffer, filename: string) {
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
     throw new Error("Cloudinary is not configured.");

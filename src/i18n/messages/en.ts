@@ -394,6 +394,25 @@ const en = {
     statusUpdated: "Status updated.",
     paymentUpdated: "Payment status updated.",
     softDelete: "Soft delete",
+    // Service Status
+    serviceStatus: "Service Status",
+    serviceStatusDescription: "Monitor the health and connectivity of integrated services.",
+    serviceStatusHealthy: "Healthy",
+    serviceStatusDegraded: "Degraded",
+    serviceStatusDown: "Down",
+    serviceStatusNotConfigured: "Not Configured",
+    serviceLastChecked: "Last checked",
+    serviceLatency: "Latency",
+    serviceError: "Error",
+    cloudinary: "Cloudinary",
+    cloudinaryDescription: "Image and file storage service",
+    database: "Database",
+    databaseDescription: "Primary data store",
+    email: "Email",
+    emailDescription: "Transactional email service",
+    refresh: "Refresh",
+    checking: "Checking...",
+    secretsNotExposed: "API keys and secrets are never displayed here.",
     hardDelete: "Delete permanently",
   },
   storefront: {
@@ -540,3 +559,4 @@ const en = {
 } as const;
 
 export default en;
+

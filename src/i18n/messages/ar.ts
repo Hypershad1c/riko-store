@@ -396,7 +396,27 @@ const ar: Dictionary = {
     statusUpdated: "تم تحديث الحالة.",
     paymentUpdated: "تم تحديث حالة الدفع.",
     softDelete: "حذف مؤقت",
-    hardDelete: "حذف نهائي"
+    hardDelete: "حذف نهائي",
+    // Service Status
+    serviceStatus: "حالة الخدمات",
+    serviceStatusDescription: "تحديث الصحة والاتصال للخدمات المتكاملة.",
+    
+    serviceStatusHealthy: "سالمة",
+    serviceStatusDegraded: "متدنية",
+    serviceStatusDown: "تعطلة",
+    serviceStatusNotConfigured: "غير معدلة",
+    serviceLastChecked: "الاختبار الأخير",
+    serviceLatency: "التأخير",
+    serviceError: "خطأ",
+    cloudinary: "Cloudinary",
+    cloudinaryDescription: "خدمة تخزين الصور والملفات",
+    database: "قاعدة البيانات",
+    databaseDescription: "مخزن البيانات الأساسي",
+    email: "البريد الإلكتروني",
+    emailDescription: "خدمة البريد المعاملات",
+    refresh: "تحديث",
+    checking: "جاري التحقق...",
+    secretsNotExposed: "لن تعرض مفاتيا� الأجهزة والأسرار هنا.",
   },
   storefront: {
     howItWorks: "كيف يعمل",
@@ -541,3 +561,4 @@ const ar: Dictionary = {
   }
 };
 export default ar;
+
