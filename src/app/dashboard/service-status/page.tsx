@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { PageHeading } from "@/components/dashboard-shell";
 import { getDictionary, getLocale } from "@/i18n/config";
 import { checkCloudinaryHealth } from "@/lib/cloudinary";
+import { NotificationTesting } from "@/components/notification-testing";
 
 interface ServiceHealth {
   configured: boolean;
@@ -146,6 +147,7 @@ export default async function ServiceStatusPage({ searchParams }: { searchParams
       <div className="mt-6 rounded-xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-4 text-sm text-[var(--color-muted)]">
         <p>{t.dashboard.secretsNotExposed}</p>
       </div>
+      <NotificationTesting dictionary={t} />
     </>
   );
 }

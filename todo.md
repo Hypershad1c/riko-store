@@ -67,9 +67,9 @@
 
 - [x] Show order status changes, payment updates, messages, and the team member responsible for each event.
 
-### 10. Check notification delivery
+### 10. Check notification delivery (DONE)
 
-- [ ] Add a safe way to test order emails and customer notifications and show delivery failures clearly.
+- [x] Add a safe way to test order emails and customer notifications and show delivery failures clearly.
 
 ### 11. Verify backups and restoration
 
