@@ -396,7 +396,16 @@ const ar: Dictionary = {
     statusUpdated: "تم تحديث الحالة.",
     paymentUpdated: "تم تحديث حالة الدفع.",
     softDelete: "حذف مؤقت",
-    hardDelete: "حذف نهائي",
+    hardDelete: "حذف نهائي",
+    activityTimeline: "النشاط الزمني",
+    noActivity: "لا يوجد نشاط مسجل.",
+    changedStatusFrom: "غير الحالة من",
+    to: "إلى",
+    changedPaymentFrom: "غير الدفع من",
+    actionBy: "الإجراء بواسطة",
+    notSet: "غير محدد",
+    fileUploaded: "تم رفع ملف",
+    orderPlaced: "تم تقديم الطلب",
     // Service Status
     serviceStatus: "حالة الخدمات",
     serviceStatusDescription: "تحديث الصحة والاتصال للخدمات المتكاملة.",

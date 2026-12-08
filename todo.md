@@ -63,9 +63,9 @@
 
 - [x] Document and manually test the client-to-seller flow: place an order, confirm it, deliver it, record payment, and verify the customer-facing updates.
 
-### 9. Add an order activity timeline
+### 9. Add an order activity timeline (DONE)
 
-- [ ] Show order status changes, payment updates, messages, and the team member responsible for each event.
+- [x] Show order status changes, payment updates, messages, and the team member responsible for each event.
 
 ### 10. Check notification delivery
 

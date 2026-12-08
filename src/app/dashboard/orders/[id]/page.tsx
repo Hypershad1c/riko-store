@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { DeliveryFileUpload, OrderStatusForm } from "@/components/order-actions";
 import { OrderConversation } from "@/components/account-extras";
 import { getDictionary, getLocale } from "@/i18n/config";
+import { OrderActivityTimeline } from "@/components/order-activity-timeline";
 
 export default async function StaffOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await currentUser();
@@ -148,6 +149,10 @@ export default async function StaffOrderPage({ params }: { params: Promise<{ id:
         </aside>
       </div>
       <OrderConversation dictionary={t} orderId={order.id} initialMessages={messageData} />
+      <section className="mt-8" aria-labelledby="activity-timeline-title">
+        <h2 id="activity-timeline-title" className="mb-4 font-semibold text-[var(--color-ink)]">{t.dashboard.activityTimeline}</h2>
+        <OrderActivityTimeline orderId={order.id} dictionary={t} locale={locale} />
+      </section>
     </>
   );
 }
