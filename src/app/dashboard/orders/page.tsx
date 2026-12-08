@@ -163,7 +163,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
             <input
               name="q"
               type="search"
-              value={q}
+              defaultValue={q}
               placeholder={t.dashboard.orderSearchPlaceholder}
               autoComplete="off"
               className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
@@ -175,7 +175,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
             <input
               name="customer"
               type="search"
-              value={customer}
+              defaultValue={customer}
               placeholder={t.dashboard.orderCustomerPlaceholder}
               autoComplete="off"
               className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
@@ -184,45 +184,45 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
 
           <label>
             <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderStatus}</span>
-            <select name="status" value={status || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+            <select name="status" defaultValue={status || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
               {statusOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
 
           <label>
             <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderPayment}</span>
-            <select name="payment" value={payment === true ? 'paid' : payment === false ? 'unpaid' : ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+            <select name="payment" defaultValue={payment === true ? 'paid' : payment === false ? 'unpaid' : ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
               {paymentOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
 
           <label>
             <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderFromDate}</span>
-            <input name="from" type="date" value={from || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
+            <input name="from" type="date" defaultValue={from || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
           </label>
 
           <label>
             <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderToDate}</span>
-            <input name="to" type="date" value={to || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
+            <input name="to" type="date" defaultValue={to || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
           </label>
 
           <label>
             <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.sortOrdersBy}</span>
-            <select name="sort" value={sortValue} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+            <select name="sort" defaultValue={sortValue} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
               {sortOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
 
           <label>
             <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderAttention}</span>
-            <select name="attention" value={attention || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+            <select name="attention" defaultValue={attention || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
               {attentionOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
 
           <label>
             <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.overdueDays}</span>
-            <input name="overdueDays" type="number" min="1" max="365" value={overdueDays} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
+            <input name="overdueDays" type="number" min="1" max="365" defaultValue={overdueDays} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
           </label>
 
           <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-4">
