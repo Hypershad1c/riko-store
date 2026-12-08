@@ -39,6 +39,7 @@ export function buildOrderWhere(
   now = new Date(),
 ): Prisma.OrderWhereInput {
   const where: Prisma.OrderWhereInput = {};
+  const andConditions: Prisma.OrderWhereInput[] = [];
   const q = filters.q?.trim().slice(0, 100);
   const customer = filters.customer?.trim().slice(0, 100);
 
@@ -47,13 +48,14 @@ export function buildOrderWhere(
       { id: { contains: q, mode: "insensitive" } },
       { buyerName: { contains: q, mode: "insensitive" } },
       { buyerEmail: { contains: q, mode: "insensitive" } },
+      { items: { some: { productName: { contains: q, mode: "insensitive" } } } },
     ];
   }
   if (customer) {
-    where.AND = [{ OR: [
+    andConditions.push({ OR: [
       { buyerName: { contains: customer, mode: "insensitive" } },
       { buyerEmail: { contains: customer, mode: "insensitive" } },
-    ] }];
+    ] });
   }
   if (isOrderStatus(filters.status)) where.status = filters.status;
   if (filters.payment === "paid") where.paid = true;
@@ -69,14 +71,18 @@ export function buildOrderWhere(
   }
 
   if (filters.attention === "needs_confirmation") {
-    where.status = OrderStatus.NOT_CONFIRMED;
+    andConditions.push({ status: OrderStatus.NOT_CONFIRMED });
   } else if (filters.attention === "not_delivered") {
-    where.status = { in: [OrderStatus.NOT_CONFIRMED, OrderStatus.CONFIRMED] };
+    andConditions.push({ status: { in: [OrderStatus.NOT_CONFIRMED, OrderStatus.CONFIRMED] } });
   } else if (filters.attention === "overdue") {
     const overdueDate = new Date(now.getTime() - boundedDays(filters.overdueDays) * 24 * 60 * 60 * 1000);
-    where.createdAt = { lte: overdueDate };
-    where.status = { in: [OrderStatus.NOT_CONFIRMED, OrderStatus.CONFIRMED] };
+    andConditions.push(
+      { createdAt: { lte: overdueDate } },
+      { status: { in: [OrderStatus.NOT_CONFIRMED, OrderStatus.CONFIRMED] } },
+    );
   }
+
+  if (andConditions.length > 0) where.AND = andConditions;
 
   return where;
 }

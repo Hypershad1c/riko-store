@@ -10,18 +10,12 @@ import { buildOrderWhere, getOrderPageWindow, isOrderStatus } from '@/lib/dashbo
 
 const PAGE_SIZE = 25;
 
-type SearchParams = Promise<{
-  q?: string;
-  customer?: string;
-  status?: string;
-  payment?: string;
-  from?: string;
-  to?: string;
-  page?: string;
-  sort?: string;
-  attention?: string;
-  overdueDays?: string;
-}>;
+type SearchParam = string | string[] | undefined;
+type SearchParams = Promise<Record<string, SearchParam>>;
+
+function singleParam(value: SearchParam): string | undefined {
+  return typeof value === 'string' ? value : value?.length === 1 ? value[0] : undefined;
+}
 
 function statusOptions(t: Dictionary) {
   return [
@@ -44,9 +38,19 @@ function paymentOptions(t: Dictionary) {
 
 function sortOptions(t: Dictionary) {
   return [
-    { value: 'createdAt-desc', label: t.shop.featured },
-    { value: 'createdAt-asc', label: t.shop.priceLow },
-    { value: 'total-desc', label: t.shop.priceHigh },
+    { value: 'createdAt-desc', label: t.dashboard.orderNewest },
+    { value: 'createdAt-asc', label: t.dashboard.orderOldest },
+    { value: 'total-desc', label: t.dashboard.orderTotalHigh },
+    { value: 'total-asc', label: t.dashboard.orderTotalLow },
+  ];
+}
+
+function attentionOptions(t: Dictionary) {
+  return [
+    { value: '', label: t.dashboard.orderAttentionAll },
+    { value: 'needs_confirmation', label: t.dashboard.needsConfirmation },
+    { value: 'not_delivered', label: t.dashboard.notDelivered },
+    { value: 'overdue', label: t.dashboard.overdue },
   ];
 }
 
@@ -59,20 +63,30 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
   const locale = await getLocale();
   const t = getDictionary(locale);
 
-  const q = params.q?.trim().slice(0, 100) || '';
-  const customer = params.customer?.trim().slice(0, 100) || '';
-  const status = isOrderStatus(params.status) ? params.status : undefined;
-  const payment = params.payment === 'paid' ? true : params.payment === 'unpaid' ? false : undefined;
-  const sort = params.sort === 'createdAt-asc' ? { createdAt: 'asc' as const }
-    : params.sort === 'total-desc' ? { total: 'desc' as const }
+  const q = singleParam(params.q)?.trim().slice(0, 100) || '';
+  const customer = singleParam(params.customer)?.trim().slice(0, 100) || '';
+  const statusParam = singleParam(params.status);
+  const status = isOrderStatus(statusParam) ? statusParam : undefined;
+  const paymentParam = singleParam(params.payment);
+  const payment = paymentParam === 'paid' ? true : paymentParam === 'unpaid' ? false : undefined;
+  const from = singleParam(params.from);
+  const to = singleParam(params.to);
+  const sortParam = singleParam(params.sort);
+  const sortValue = sortParam === 'createdAt-asc' || sortParam === 'total-desc' || sortParam === 'total-asc'
+    ? sortParam
+    : 'createdAt-desc';
+  const sort = sortValue === 'createdAt-asc' ? { createdAt: 'asc' as const }
+    : sortValue === 'total-desc' ? { total: 'desc' as const }
+    : sortValue === 'total-asc' ? { total: 'asc' as const }
     : { createdAt: 'desc' as const };
 
-  const attention = params.attention && ['needs_confirmation', 'not_delivered', 'overdue'].includes(params.attention)
-    ? params.attention
+  const attentionParam = singleParam(params.attention);
+  const attention = attentionParam && ['needs_confirmation', 'not_delivered', 'overdue'].includes(attentionParam)
+    ? attentionParam
     : undefined;
-  const parsedOverdueDays = Number.parseInt(params.overdueDays || '14', 10);
+  const parsedOverdueDays = Number.parseInt(singleParam(params.overdueDays) || '14', 10);
   const overdueDays = Number.isFinite(parsedOverdueDays) ? Math.min(365, Math.max(1, parsedOverdueDays)) : 14;
-  const where = buildOrderWhere({ q, customer, status, payment: params.payment, from: params.from, to: params.to, attention, overdueDays: String(overdueDays) });
+  const where = buildOrderWhere({ q, customer, status, payment: paymentParam, from, to, attention, overdueDays: String(overdueDays) });
   const requestNow = new Date();
 
   // Fetch alert counts for the dashboard
@@ -92,7 +106,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
   const confirmedCount = statusCounts.find(a => a.status === 'CONFIRMED')?._count.status || 0;
   const notDeliveredCount = needsConfirmationCount + confirmedCount;
 
-  const { page, skip, take, totalPages } = getOrderPageWindow(params.page, totalCount, PAGE_SIZE);
+  const { page, skip, take, totalPages } = getOrderPageWindow(singleParam(params.page), totalCount, PAGE_SIZE);
   const orders = await prisma.order.findMany({
     where,
     orderBy: sort,
@@ -100,11 +114,13 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
     take,
     include: { buyer: { select: { name: true, email: true } }, items: true },
   });
+  const hasActiveFilters = Boolean(q || customer || status || payment !== undefined || from || to || attention || sortValue !== 'createdAt-desc');
 
   function buildHref(overrides: Record<string, string | undefined>) {
     const sp = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
-      if (typeof value === 'string' && value) sp.set(key, value);
+      const singleValue = singleParam(value);
+      if (singleValue) sp.set(key, singleValue);
     }
     for (const [key, value] of Object.entries(overrides)) {
       if (value === undefined || value === '') sp.delete(key);
@@ -135,115 +151,85 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
           href={buildHref({ attention: "overdue", page: undefined })}
           className="rounded-xl border-2 border-[var(--color-error)]/50 bg-[var(--color-error)]/10 px-4 py-2.5 text-sm font-semibold text-[var(--color-error)] hover:bg-[var(--color-error)]/20 transition"
         >
-          {t.dashboard.overdue || "Overdue"} (\u003E14d): <b> {overdueCount}</b>
+          {t.dashboard.overdue || "Overdue"} (&gt;14d): <b> {overdueCount}</b>
         </Link>
       </div>
 
       {/* Filters */}
-      <form method="get" className="mb-6 rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-4 sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      <form method="get" aria-label={t.dashboard.orderFilters} className="mb-6 rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-4 sm:p-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <label className="sm:col-span-2">
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.shop.search}</span>
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderSearch}</span>
             <input
               name="q"
+              type="search"
               value={q}
-              placeholder={t.shop.search}
+              placeholder={t.dashboard.orderSearchPlaceholder}
+              autoComplete="off"
               className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
             />
           </label>
 
-          <label className="sm:col-span-2 lg:col-span-2">
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.dashboard.orderCustomer}</span>
+          <label className="sm:col-span-2">
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderCustomer}</span>
             <input
               name="customer"
+              type="search"
               value={customer}
-              placeholder={t.dashboard.orderCustomer}
+              placeholder={t.dashboard.orderCustomerPlaceholder}
+              autoComplete="off"
               className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
             />
           </label>
 
           <label>
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.dashboard.orderStatus}</span>
-            <select
-              name="status"
-              value={status || ''}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-            >
-              {statusOptions(t).map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderStatus}</span>
+            <select name="status" value={status || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+              {statusOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
 
           <label>
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.dashboard.orderPayment}</span>
-            <select
-              name="payment"
-              value={payment === true ? 'paid' : payment === false ? 'unpaid' : ''}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-            >
-              {paymentOptions(t).map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderPayment}</span>
+            <select name="payment" value={payment === true ? 'paid' : payment === false ? 'unpaid' : ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+              {paymentOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
 
           <label>
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.shop.minPrice || 'From'}</span>
-            <input
-              name="from"
-              type="date"
-              value={params.from || ''}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-            />
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderFromDate}</span>
+            <input name="from" type="date" value={from || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
           </label>
 
           <label>
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.shop.maxPrice || 'To'}</span>
-            <input
-              name="to"
-              type="date"
-              value={params.to || ''}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-            />
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderToDate}</span>
+            <input name="to" type="date" value={to || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
           </label>
 
           <label>
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.shop.sortBy}</span>
-            <select
-              name="sort"
-              value={Object.entries(sort)[0]?.join('-') || 'createdAt-desc'}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-            >
-              {sortOptions(t).map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.sortOrdersBy}</span>
+            <select name="sort" value={sortValue} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+              {sortOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </label>
 
-          <label className="lg:col-span-2">
-            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.dashboard.overdueDays}</span>
-            <input
-              name="overdueDays"
-              type="number"
-              min="1"
-              max="365"
-              value={overdueDays}
-              className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
-            />
+          <label>
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.orderAttention}</span>
+            <select name="attention" value={attention || ''} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]">
+              {attentionOptions(t).map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+            </select>
           </label>
 
-          <div className="lg:col-span-6 flex flex-wrap items-end gap-3">
-            <button
-              type="submit"
-              className="rounded-xl bg-[var(--color-primary)] px-5 py-2.5 font-semibold text-white transition hover:bg-[var(--color-primary-hover)]"
-            >
+          <label>
+            <span className="mb-1 block text-xs font-semibold text-[var(--color-muted)]">{t.dashboard.overdueDays}</span>
+            <input name="overdueDays" type="number" min="1" max="365" value={overdueDays} className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
+          </label>
+
+          <div className="flex flex-wrap items-end gap-3 sm:col-span-2 lg:col-span-4">
+            <button type="submit" className="rounded-xl bg-[var(--color-primary)] px-5 py-2.5 font-semibold text-white transition hover:bg-[var(--color-primary-hover)]">
               {t.shop.applyFilters}
             </button>
-            <Link
-              href="/dashboard/orders"
-              className="rounded-xl border border-[var(--color-border)]/40 px-5 py-2.5 font-semibold text-[var(--color-muted)] transition hover:text-[var(--color-ink)] hover:border-[var(--color-primary)]"
-            >
+            <Link href="/dashboard/orders" className="rounded-xl border border-[var(--color-border)]/40 px-5 py-2.5 font-semibold text-[var(--color-muted)] transition hover:border-[var(--color-primary)] hover:text-[var(--color-ink)]">
               {t.shop.clearFilters}
             </Link>
           </div>
@@ -252,7 +238,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
 
       {/* Results count */}
       <p className="mb-4 text-sm text-[var(--color-muted)]">
-        <b className="text-[var(--color-ink)]">{totalCount}</b> {totalCount === 1 ? t.shop.service : t.shop.services} {t.shop.found}
+        <b className="text-[var(--color-ink)]">{totalCount}</b> {totalCount === 1 ? t.dashboard.orderCountSingular : t.dashboard.orderCountPlural} {t.dashboard.found}
       </p>
 
       {/* Orders table */}
@@ -264,6 +250,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
                 <thead className="border-b border-[var(--color-border)]/25 text-xs uppercase text-[var(--color-muted)]">
                   <tr>
                     {[
+                      t.dashboard.orderId,
                       t.dashboard.orderCustomer,
                       t.dashboard.orderServices,
                       t.dashboard.orderTotal,
@@ -330,7 +317,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
             {totalPages > 1 && (
               <nav className="flex items-center justify-between gap-4 border-t border-[var(--color-border)]/25 p-4" aria-label="Pagination">
                 <p className="text-sm text-[var(--color-muted)]">
-                  {t.shop.service || 'Page'} {page} {t.shop.of || 'of'} {totalPages}
+                  {t.dashboard.pageLabel} {page} {t.dashboard.ofLabel} {totalPages}
                 </p>
                 <div className="flex items-center gap-2">
                   {page > 1 && (
@@ -355,8 +342,8 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
           </>
         ) : (
           <div className="p-12 text-center">
-            <p className="text-[var(--color-muted)]">{t.dashboard.noOrders}</p>
-            {(q || customer || status || payment !== undefined || params.from || params.to || attention) && (
+            <p className="text-[var(--color-muted)]">{hasActiveFilters ? t.dashboard.noMatchingOrders : t.dashboard.noOrders}</p>
+            {hasActiveFilters && (
               <Link
                 href="/dashboard/orders"
                 className="mt-3 inline-block text-sm font-semibold text-[var(--color-primary)] hover:underline"
