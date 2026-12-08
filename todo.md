@@ -46,8 +46,8 @@
 
 ### 5. Add a verified client test user
 
-- [ ] Create a dedicated verified `CLIENT` account for manual end-to-end testing.
-- [ ] Use the account to manually test client-facing flows without storing its password in the repository.
+- [x] Create a dedicated verified `CLIENT` account for manual end-to-end testing.
+- [x] Use the account to manually test client-facing flows without storing its password in the repository.
 
 ### 6. Add an admin service-status page
 
