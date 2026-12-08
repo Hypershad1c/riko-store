@@ -11,6 +11,7 @@ const PAGE_SIZE = 25;
 
 type SearchParams = Promise<{
   q?: string;
+  customer?: string;
   status?: string;
   payment?: string;
   from?: string;
@@ -64,6 +65,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
   const t = getDictionary(locale);
 
   const q = params.q?.trim().slice(0, 100) || '';
+  const customer = params.customer?.trim().slice(0, 100) || '';
   const status = params.status && ['NOT_CONFIRMED', 'CONFIRMED', 'DELIVERED', 'REFUSE_DELIVERY', 'CANCELLED'].includes(params.status)
     ? params.status
     : undefined;
@@ -87,6 +89,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       { buyerName: { contains: q, mode: 'insensitive' } },
       { buyerEmail: { contains: q, mode: 'insensitive' } },
     ];
+  }
+  if (customer) {
+    where.AND = [...(where.AND || []), { OR: [
+      { buyerName: { contains: customer, mode: 'insensitive' } },
+      { buyerEmail: { contains: customer, mode: 'insensitive' } },
+    ] }];
   }
   if (status) where.status = status;
   if (payment !== undefined) where.paid = payment;
@@ -186,6 +194,16 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
               name="q"
               value={q}
               placeholder={t.shop.search}
+              className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
+            />
+          </label>
+
+          <label className="sm:col-span-2 lg:col-span-2">
+            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.dashboard.orderCustomer}</span>
+            <input
+              name="customer"
+              value={customer}
+              placeholder={t.dashboard.orderCustomer}
               className="w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]"
             />
           </label>

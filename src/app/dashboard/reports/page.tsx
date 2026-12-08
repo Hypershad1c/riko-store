@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { currentUser, hasRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageHeading } from "@/components/dashboard-shell";
@@ -9,7 +10,7 @@ import { formatMoney } from "@/lib/money";
 
 const MAX_POINTS = 30;
 
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; interval?: string }> }) {
+export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; interval?: string; customer?: string }> }) {
   const user = await currentUser();
   if (!user) redirect("/login");
   if (!hasRole(user, Role.SELLER)) redirect("/");
@@ -21,10 +22,17 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const from = params.from ? new Date(params.from) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   const to = params.to ? new Date(params.to) : new Date();
   const interval = params.interval === "week" ? "week" : params.interval === "month" ? "month" : "day";
+  const customer = params.customer?.trim().slice(0, 100) || "";
 
-  const where = {
+  const where: Prisma.OrderWhereInput = {
     createdAt: { gte: from, lte: to },
   };
+  if (customer) {
+    where.OR = [
+      { buyerName: { contains: customer, mode: "insensitive" } },
+      { buyerEmail: { contains: customer, mode: "insensitive" } },
+    ];
+  }
 
   const [orders, products] = await Promise.all([
     prisma.order.findMany({
@@ -99,7 +107,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
       {/* Date range & interval */}
       <form method="get" className="mb-6 rounded-2xl border border-[var(--color-border)]/25 bg-[var(--surface)] p-4 sm:p-6">
-        <div className="grid gap-4 sm:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <label>
             <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.shop.minPrice || "From"}</span>
             <input name="from" type="date" value={from.toISOString().split("T")[0]} className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
@@ -115,6 +123,10 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
               <option value="week">Week</option>
               <option value="month">Month</option>
             </select>
+          </label>
+          <label>
+            <span className="block text-xs font-semibold text-[var(--color-muted)] mb-1">{t.dashboard.orderCustomer}</span>
+            <input name="customer" type="search" value={customer} placeholder={t.dashboard.orderCustomer} className="mt-1 w-full rounded-xl border border-[var(--color-border)]/40 bg-transparent px-4 py-2.5 text-sm outline-none focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)]" />
           </label>
           <div className="flex items-end">
             <button type="submit" className="rounded-xl bg-[var(--color-primary)] px-5 py-2.5 font-semibold text-white transition hover:bg-[var(--color-primary-hover)] w-full">{t.shop.applyFilters}</button>

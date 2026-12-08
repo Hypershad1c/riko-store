@@ -31,9 +31,9 @@
 
 ### 4. Add customer context
 
-- [ ] Show a customer order history and lifetime order count from order details.
-- [ ] Identify returning customers without exposing unnecessary personal information.
-- [ ] Add customer-level filtering to order search and reporting.
+- [x] Show a customer order history and lifetime order count from order details.
+- [x] Identify returning customers without exposing unnecessary personal information.
+- [x] Add customer-level filtering to order search and reporting.
 
 ## Quality checks for future dashboard changes
 
