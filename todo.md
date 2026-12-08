@@ -54,14 +54,14 @@
 - [x] Add an admin-only page showing the health/status of each configured service, starting with Cloudinary.
 - [x] Show availability, last-checked time, and useful diagnostic details without exposing API keys or other secrets.
 
-### 7. Add a safe staging test environment
+### 7. Add a safe staging test environment (DONE)
 
-- [ ] Create an isolated non-production environment with sample orders across every status and both paid/unpaid states.
-- [ ] Keep test data and actions isolated from production customer and order data.
+- [x] Create an isolated non-production environment with sample orders across every status and both paid/unpaid states.
+- [x] Keep test data and actions isolated from production customer and order data.
 
-### 8. Add an end-to-end order test checklist
+### 8. Add an end-to-end order test checklist (DONE)
 
-- [ ] Document and manually test the client-to-seller flow: place an order, confirm it, deliver it, record payment, and verify the customer-facing updates.
+- [x] Document and manually test the client-to-seller flow: place an order, confirm it, deliver it, record payment, and verify the customer-facing updates.
 
 ### 9. Add an order activity timeline
 
