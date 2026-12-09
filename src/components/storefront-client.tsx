@@ -1,9 +1,11 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useCart } from "@/components/cart-provider";
+import { placeCashOrder } from "@/lib/checkout-client";
 import { formatMoney } from "@/lib/money";
 import type { Dictionary } from "@/i18n/config";
 import { cn } from "@/lib/design-system";
@@ -23,7 +25,7 @@ async function fetchQuote(input: {
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.message || "Failed to get quote");
+    throw new Error(data.error || data.message || "Failed to get quote");
   }
   return (await res.json()).quote;
 }
@@ -120,7 +122,7 @@ export function AddToCartButton({
  * Modern Cart View - Side drawer style
  */
 export function CartView({ currency, dictionary }: { currency: string; dictionary: Dictionary }) {
-  const { items, ready, subtotal, setQuantity, removeItem, clear } = useCart();
+  const { items, ready, subtotal, setQuantity, removeItem } = useCart();
 
   if (!ready) {
     return (
@@ -311,35 +313,61 @@ export function CheckoutForm({
   clientEmail: string;
   dictionary: Dictionary;
 }) {
+  const router = useRouter();
   const { items, ready, clear } = useCart();
-  const [quote, setQuote] = useState<Quote | null>(null);
+  const [quoteResult, setQuoteResult] = useState<{ key: string; quote: Quote } | null>(null);
   const [couponCode, setCouponCode] = useState("");
+  const [appliedCouponCode, setAppliedCouponCode] = useState("");
   const [requirements, setRequirements] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const quoteRequestId = useRef(0);
+  const quoteKey = JSON.stringify({
+    items: items.map(({ productId, quantity }) => ({ productId, quantity })),
+    couponCode: appliedCouponCode,
+  });
+  const quote = quoteResult?.key === quoteKey ? quoteResult.quote : null;
 
-  const refreshQuote = useCallback(async () => {
-    if (!items.length) { setQuote(null); return; }
+  useEffect(() => {
+    const requestId = ++quoteRequestId.current;
+    if (!items.length) return () => { quoteRequestId.current += 1; };
+    void fetchQuote({
+      items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+      couponCode: appliedCouponCode || undefined,
+    }).then((nextQuote) => {
+      if (requestId === quoteRequestId.current) {
+        setQuoteResult({ key: quoteKey, quote: nextQuote });
+        setError("");
+      }
+    }).catch((cause: unknown) => {
+      if (requestId === quoteRequestId.current) {
+        setQuoteResult(null);
+        setError(cause instanceof Error && cause.message ? cause.message : dictionary.shop.quoteFailed);
+      }
+    });
+    return () => { quoteRequestId.current += 1; };
+  }, [items, appliedCouponCode, dictionary, quoteKey]);
+
+  async function placeOrder() {
+    if (busy || !quote || !items.length) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
     try {
-      setError("");
-      const input = {
-        items: items.map(i => ({ productId: i.productId, quantity: i.quantity })),
-        couponCode: couponCode || undefined,
+      const order = await placeCashOrder({
+        items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+        couponCode: appliedCouponCode || undefined,
         requirements: requirements || undefined,
-      };
-      const q = await fetchQuote(input);
-      setQuote(q);
-    } catch (e: any) {
-      setError(e.message || dictionary.shop.quoteError);
-      setQuote(null);
+      });
+      clear();
+      router.push(`/checkout/success?order=${encodeURIComponent(order.id)}`);
+    } catch (e: unknown) {
+      setError(e instanceof Error && e.message ? e.message : dictionary.shop.placingFailed);
+    } finally {
+      setBusy(false);
     }
-  }, [items, couponCode, requirements, dictionary]);
-
-  useEffect(() => { refreshQuote(); }, [refreshQuote]);
-
-  // Quote refresh logic would go here
-  // Simplified for brevity
+  }
 
   if (!ready) {
     return (
@@ -426,7 +454,7 @@ export function CheckoutForm({
         </ul>
 
         {/* Coupon Form */}
-        <form className="mt-5 border-t border-border/20 pt-4" onSubmit={(e) => { e.preventDefault(); refreshQuote(); }}>
+        <form className="mt-5 border-t border-border/20 pt-4" onSubmit={(event) => { event.preventDefault(); setAppliedCouponCode(couponCode.trim().toUpperCase()); }}>
           <label className="block text-xs font-semibold text-ink mb-2">
             {dictionary.shop.coupon}
           </label>
@@ -487,8 +515,11 @@ export function CheckoutForm({
         </dl>
 
         <button
+          type="button"
+          onClick={() => void placeOrder()}
           className="mt-5 w-full rounded-xl bg-primary px-5 py-4 font-semibold text-white transition-all hover:bg-primary-hover hover:shadow-lg hover:shadow-primary/30 disabled:cursor-wait disabled:opacity-50"
           disabled={busy || !quote}
+          aria-busy={busy}
         >
           {busy ? dictionary.shop.placing : dictionary.shop.placeOrder}
         </button>
@@ -500,4 +531,3 @@ export function CheckoutForm({
     </div>
   );
 }
-
