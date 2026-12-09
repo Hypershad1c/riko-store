@@ -2,6 +2,7 @@
 
 const apiKey = process.env.BREVO_API_KEY;
 const from = process.env.EMAIL_FROM;
+const appUrl = process.env.APP_URL;
 
 if (!apiKey) {
   console.warn("[email] BREVO_API_KEY not set - emails will not be sent");
@@ -9,6 +10,10 @@ if (!apiKey) {
 
 if (!from) {
   console.warn("[email] EMAIL_FROM not set - emails will not be sent");
+}
+
+if (!appUrl) {
+  console.warn("[email] APP_URL not set - verification links will not work");
 }
 
 export async function sendEmail(to: string, subject: string, html: string) {
@@ -48,6 +53,9 @@ export async function sendEmail(to: string, subject: string, html: string) {
 
 export function actionLink(path: string, token: string) {
   const base = process.env.APP_URL;
-  if (!base) throw new Error("Set APP_URL before sending email.");
+  if (!base) {
+    console.error("[email] APP_URL not set - cannot generate action link");
+    return `#${path}?token=${encodeURIComponent(token)}`;
+  }
   return new URL(`${path}?token=${encodeURIComponent(token)}`, base).toString();
 }
