@@ -420,7 +420,7 @@ const fr: Dictionary = {
     confirmDeleteBackup: "Supprimer cette sauvegarde ?",
     backupDescription: "Documenter et tester la sauvegarde et la restauration des données de la boutique, y compris une vérification de récupération dans l'environnement de staging.",
     pgDumpRequired: "Commande pg_dump introuvable. Veuillez installer les outils client PostgreSQL.",
-    pgRestoreRequired: "Commande pg_restore introuvable. Veuillez installer les outils client PostgreSQL."
+    pgRestoreRequired: "Commande pg_restore introuvable. Veuillez installer les outils client PostgreSQL.",
     activityTimeline: "Chronologie d'activité",
     noActivity: "Aucune activité enregistrée.",
     changedStatusFrom: "a changé le statut de",
