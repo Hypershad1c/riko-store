@@ -420,7 +420,7 @@ const ar: Dictionary = {
     confirmDeleteBackup: "حذف هذه النسخة الاحتياطية؟",
     backupDescription: "توثيق واختبار كيفية النسخ الاحتياطي واستعادة بيانات المتجر، بما في ذلك فحص الاسترداد في بيئة الاختبار.",
     pgDumpRequired: "أمر pg_dump غير موجود. يرجى تثبيت أدوات عميل PostgreSQL.",
-    pgRestoreRequired: "أمر pg_restore غير موجود. يرجى تثبيت أدوات عميل PostgreSQL."
+    pgRestoreRequired: "أمر pg_restore غير موجود. يرجى تثبيت أدوات عميل PostgreSQL.",
     activityTimeline: "النشاط الزمني",
     noActivity: "لا يوجد نشاط مسجل.",
     changedStatusFrom: "غير الحالة من",
@@ -429,7 +429,8 @@ const ar: Dictionary = {
     actionBy: "الإجراء بواسطة",
     notSet: "غير محدد",
     fileUploaded: "تم رفع ملف",
-    orderPlaced: "تم تقديم الطلب",
+    orderPlaced: "تم تقديم الطلب"
+,
     // Service Status
     serviceStatus: "حالة الخدمات",
     serviceStatusDescription: "تحديث الصحة والاتصال للخدمات المتكاملة.",

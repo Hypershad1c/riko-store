@@ -437,7 +437,7 @@ const en = {
     confirmDeleteBackup: "Delete this backup?",
     backupDescription: "Document and test how to back up and restore store data, including a recovery check in the staging environment.",
     pgDumpRequired: "pg_dump command not found. Please install PostgreSQL client tools.",
-    pgRestoreRequired: "pg_restore command not found. Please install PostgreSQL client tools."
+    pgRestoreRequired: "pg_restore command not found. Please install PostgreSQL client tools.",
     activityTimeline: "Activity Timeline",
     noActivity: "No activity recorded yet.",
     changedStatusFrom: "changed status from",
