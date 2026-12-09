@@ -1,12 +1,32 @@
 ﻿"use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { useCart } from "@/components/cart-provider";
 import { formatMoney } from "@/lib/money";
 import type { Dictionary } from "@/i18n/config";
 import { cn } from "@/lib/design-system";
+
+/**
+ * Fetch quote from checkout API
+ */
+async function fetchQuote(input: {
+  items: Array<{ productId: string; quantity: number }>;
+  couponCode?: string;
+  requirements?: string;
+}): Promise<Quote> {
+  const res = await fetch("/api/checkout/quote", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || "Failed to get quote");
+  }
+  return (await res.json()).quote;
+}
 
 /**
  * Modern Cart Count Badge
@@ -299,6 +319,25 @@ export function CheckoutForm({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const refreshQuote = useCallback(async () => {
+    if (!items.length) { setQuote(null); return; }
+    try {
+      setError("");
+      const input = {
+        items: items.map(i => ({ productId: i.productId, quantity: i.quantity })),
+        couponCode: couponCode || undefined,
+        requirements: requirements || undefined,
+      };
+      const q = await fetchQuote(input);
+      setQuote(q);
+    } catch (e: any) {
+      setError(e.message || dictionary.shop.quoteError);
+      setQuote(null);
+    }
+  }, [items, couponCode, requirements, dictionary]);
+
+  useEffect(() => { refreshQuote(); }, [refreshQuote]);
+
   // Quote refresh logic would go here
   // Simplified for brevity
 
@@ -387,7 +426,7 @@ export function CheckoutForm({
         </ul>
 
         {/* Coupon Form */}
-        <form className="mt-5 border-t border-border/20 pt-4" onSubmit={(e) => e.preventDefault()}>
+        <form className="mt-5 border-t border-border/20 pt-4" onSubmit={(e) => { e.preventDefault(); refreshQuote(); }}>
           <label className="block text-xs font-semibold text-ink mb-2">
             {dictionary.shop.coupon}
           </label>
@@ -461,3 +500,4 @@ export function CheckoutForm({
     </div>
   );
 }
+
