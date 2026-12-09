@@ -341,6 +341,7 @@ const en = {
     currencyCode: "Currency",
     currencyHint: "Enter the three-letter currency code, such as USD, EUR, or MAD.",
     themeColors: "Theme colors",
+    lightThemeContrastHint: "Light mode tones down colors with poor contrast for readability. Your saved color settings stay unchanged.",
     primaryColor: "Primary",
     primaryHoverColor: "Primary hover",
     darkColor: "Header and footer",
@@ -592,4 +593,3 @@ const en = {
 } as const;
 
 export default en;
-

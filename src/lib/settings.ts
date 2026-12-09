@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { CSSProperties } from "react";
 import { databaseIsConfigured } from "@/lib/database";
+import { getLightThemeColors } from "@/lib/theme-colors";
 
 export const defaultSettings = {
   storeName: "Studio",
@@ -35,12 +36,18 @@ export async function getStoreSettings() {
 }
 
 export function themeStyle(settings: typeof defaultSettings) {
+  const lightColors = getLightThemeColors(settings);
   return {
     "--store-primary": settings.primaryColor,
     "--store-primary-hover": settings.primaryHover,
+    "--store-primary-light": lightColors.primary,
+    "--store-primary-hover-light": lightColors.primaryHover,
     "--store-dark": settings.darkColor,
     "--store-text": settings.textColor,
     "--store-muted": settings.mutedColor,
     "--store-border": settings.borderColor,
+    "--store-text-light": lightColors.text,
+    "--store-muted-light": lightColors.muted,
+    "--store-border-light": lightColors.border,
   } as CSSProperties;
 }

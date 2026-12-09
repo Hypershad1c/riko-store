@@ -3,17 +3,19 @@
 import { FormEvent, useState } from "react";
 import { PageHeading } from "@/components/dashboard-shell";
 import { cn } from "@/lib/design-system";
+import { getLightThemeColors } from "@/lib/theme-colors";
 import type { Dictionary } from "@/i18n/config";
 
 type Settings = { storeName: string; currency: string; primaryColor: string; primaryHover: string; darkColor: string; textColor: string; mutedColor: string; borderColor: string };
 const colorFields: Array<[keyof Settings, string]> = [["primaryColor", "Primary"], ["primaryHover", "Primary hover"], ["darkColor", "Header and footer"], ["textColor", "Main text"], ["mutedColor", "Secondary text"], ["borderColor", "Borders"]];
 
-export function SettingsForm({ initial, dictionary, locale }: { initial: Settings; dictionary: Dictionary; locale: string }) {
+export function SettingsForm({ initial, dictionary }: { initial: Settings; dictionary: Dictionary }) {
   const t = dictionary;
   const [settings, setSettings] = useState(initial);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const lightColors = getLightThemeColors(settings);
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -53,6 +55,7 @@ export function SettingsForm({ initial, dictionary, locale }: { initial: Setting
           </div>
           <p className="mt-2 text-xs text-muted">{t.dashboard.currencyHint}</p>
           <p className="mt-4 text-xs font-bold uppercase tracking-wider text-primary">{t.dashboard.themeColors}</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t.dashboard.lightThemeContrastHint}</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {colorFields.map(([key, label]) => (
               <label key={key} className="flex items-center justify-between gap-3 rounded-xl border border-border/25 p-3 text-sm font-medium">
@@ -69,13 +72,13 @@ export function SettingsForm({ initial, dictionary, locale }: { initial: Setting
         </section>
         <aside className="h-fit rounded-2xl border border-border/25 bg-surface p-5 animate-fade-in stagger-1">
           <p className="text-xs font-bold uppercase tracking-wider text-primary">{t.dashboard.preview}</p>
-          <h2 className="mt-4 text-xl font-bold" style={{ color: settings.textColor }}>{settings.storeName}</h2>
-          <p className="mt-2 text-sm" style={{ color: settings.mutedColor }}>{t.dashboard.sampleServiceCard}</p>
-          <div className="mt-5 rounded-2xl border bg-background p-4" style={{ borderColor: settings.borderColor }}>
-            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold text-white" style={{ background: settings.primaryColor }}>{t.dashboard.sampleServiceName}</span>
-            <h3 className="mt-4 font-semibold" style={{ color: settings.textColor }}>{t.dashboard.sampleServiceName}</h3>
-            <p className="mt-1 text-xs" style={{ color: settings.mutedColor }}>{t.dashboard.sampleServiceDelivery}</p>
-            <button type="button" className="mt-4 rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{ background: settings.primaryColor }}>
+          <h2 className="mt-4 text-xl font-bold" style={{ color: lightColors.text }}>{settings.storeName}</h2>
+          <p className="mt-2 text-sm" style={{ color: lightColors.muted }}>{t.dashboard.sampleServiceCard}</p>
+          <div className="mt-5 rounded-2xl border p-4" style={{ borderColor: lightColors.border, backgroundColor: "#f4f7fb" }}>
+            <span className="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold text-white" style={{ background: lightColors.primary }}>{t.dashboard.sampleServiceName}</span>
+            <h3 className="mt-4 font-semibold" style={{ color: lightColors.text }}>{t.dashboard.sampleServiceName}</h3>
+            <p className="mt-1 text-xs" style={{ color: lightColors.muted }}>{t.dashboard.sampleServiceDelivery}</p>
+            <button type="button" className="mt-4 rounded-lg px-4 py-2 text-sm font-semibold text-white" style={{ background: lightColors.primary }}>
               {t.dashboard.primaryAction}
             </button>
           </div>

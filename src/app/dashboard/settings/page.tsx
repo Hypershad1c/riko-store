@@ -18,6 +18,5 @@ export default async function SettingsPage() {
   return <SettingsForm 
     initial={settings ? { storeName: settings.storeName, currency: settings.currency, primaryColor: settings.primaryColor, primaryHover: settings.primaryHover, darkColor: settings.darkColor, textColor: settings.textColor, mutedColor: settings.mutedColor, borderColor: settings.borderColor } : defaultSettings}
     dictionary={t}
-    locale={locale}
   />;
 }

@@ -9,8 +9,8 @@
   color-scheme: light;
 
   /* Core Brand Colors - Distinctive Palette */
-  --color-primary: var(--store-primary, #087f5b);
-  --color-primary-hover: var(--store-primary-hover, #066548);
+  --color-primary: var(--store-primary-light, var(--store-primary, #087f5b));
+  --color-primary-hover: var(--store-primary-hover-light, var(--store-primary-hover, #066548));
   --color-primary-light: #d9f3e7;
   --color-primary-foreground: #ffffff;
 
@@ -35,15 +35,15 @@
   --color-info-light: #cffafe;
 
   /* Semantic Colors - Light Theme */
-  --background: #f5f7fa;
+  --background: #f4f7fb;
   --surface: #ffffff;
-  --surface-elevated: #ffffff;
+  --surface-elevated: #fcfdff;
   --foreground: #182230;
-  --color-ink: var(--store-text, #182230);
-  --color-muted: var(--store-muted, #5d6b7e);
-  --color-muted-foreground: #8190a3;
-  --color-border: var(--store-border, #e1e6ed);
-  --color-border-strong: #cbd5e1;
+  --color-ink: var(--store-text-light, var(--store-text, #182230));
+  --color-muted: var(--store-muted-light, var(--store-muted, #59687c));
+  --color-muted-foreground: #66768b;
+  --color-border: var(--store-border-light, var(--store-border, #d9e1ec));
+  --color-border-strong: #c1cddd;
   --color-ring: var(--color-primary);
 
   /* Deep Navy Dark Theme Colors */
@@ -128,20 +128,24 @@
 /* Force Light Theme */
 .light {
   color-scheme: light;
-  --background: #f5f7fa;
+  --background: #f4f7fb;
   --surface: #ffffff;
-  --surface-elevated: #ffffff;
+  --surface-elevated: #fcfdff;
   --foreground: #182230;
-  --color-ink: var(--store-text, #182230);
-  --color-muted: var(--store-muted, #5d6b7e);
-  --color-muted-foreground: #8190a3;
-  --color-border: var(--store-border, #e1e6ed);
-  --color-border-strong: #cbd5e1;
+  --color-primary: var(--store-primary-light, var(--store-primary, #087f5b));
+  --color-primary-hover: var(--store-primary-hover-light, var(--store-primary-hover, #066548));
+  --color-ink: var(--store-text-light, var(--store-text, #182230));
+  --color-muted: var(--store-muted-light, var(--store-muted, #59687c));
+  --color-muted-foreground: #66768b;
+  --color-border: var(--store-border-light, var(--store-border, #d9e1ec));
+  --color-border-strong: #c1cddd;
 }
 
 /* Dark Theme - Deep Navy (class-based only) */
 .dark {
   color-scheme: dark;
+  --color-primary: var(--store-primary, #087f5b);
+  --color-primary-hover: var(--store-primary-hover, #066548);
   --background: var(--color-dark-bg);
   --surface: var(--color-dark-surface);
   --surface-elevated: var(--color-dark-surface-elevated);

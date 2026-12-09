@@ -343,6 +343,7 @@ const fr: Dictionary = {
     currencyCode: "Devise",
     currencyHint: "Entrez le code de devise à trois lettres, tel que USD, EUR ou MAD.",
     themeColors: "Couleurs du thème",
+    lightThemeContrastHint: "Le mode clair ajuste les couleurs peu contrastées pour faciliter la lecture. Vos réglages enregistrés restent inchangés.",
     primaryColor: "Primaire",
     primaryHoverColor: "Primaire (survol)",
     darkColor: "En-tête et pied de page",

@@ -343,6 +343,7 @@ const ar: Dictionary = {
     currencyCode: "العملة",
     currencyHint: "أدخل رمز العملة المكون من ثلاثة أحرف، مثل USD، EUR، أو MAD.",
     themeColors: "ألوان الثيم",
+    lightThemeContrastHint: "يضبط الوضع الفاتح الألوان ضعيفة التباين لتسهيل القراءة، مع إبقاء إعدادات الألوان المحفوظة كما هي.",
     primaryColor: "الرئيسي",
     primaryHoverColor: "الرئيسي (التحويم)",
     darkColor: "الرأس والتذييل",
@@ -595,4 +596,3 @@ const ar: Dictionary = {
   }
 };
 export default ar;
-
