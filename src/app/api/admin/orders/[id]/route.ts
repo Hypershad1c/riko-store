@@ -6,6 +6,7 @@ import { apiError } from "@/lib/http";
 import { assertSameOrigin } from "@/lib/security";
 import { writeAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
+import { orderUpdateCustomerEmailContent } from "@/lib/email";
 
 const schema = z.object({ status: z.nativeEnum(OrderStatus).refine((s) => s !== OrderStatus.CANCELLED, "Staff cannot cancel client orders." ).optional(), paid: z.boolean().optional() }).refine((v) => v.status !== undefined || v.paid !== undefined, "Choose a status or payment update.");
 const label = (value: string) => value.toLowerCase().replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -31,7 +32,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     let emailSent = false;
     if (input.status && input.status !== current.status) {
       try {
-        await sendEmail(current.buyerEmail, `Order ${id} status updated`, `<p>Hello ${escapeHtml(current.buyerName || "customer")},</p><p>Your order <strong>${escapeHtml(id)}</strong> is now <strong>${label(next.status)}</strong>.</p><p>Payment status remains ${next.paid ? "paid" : "unpaid"} and is managed separately.</p>`);
+        const { html, text } = orderUpdateCustomerEmailContent(
+          current.buyerName,
+          id,
+          next.status,
+          next.paid,
+          `${process.env.APP_URL}/account/orders/${id}`
+        );
+        await sendEmail(current.buyerEmail, `Order ${id} status updated`, html, text);
         emailSent = true;
       } catch (error) { console.error("Order status email could not be sent", error); }
     }

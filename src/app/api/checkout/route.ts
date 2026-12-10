@@ -5,6 +5,7 @@ import { cartInputSchema, quoteCart, toMoney } from "@/lib/checkout";
 import { writeAudit } from "@/lib/audit";
 import { apiError } from "@/lib/http";
 import { assertSameOrigin } from "@/lib/security";
+import { sendEmail, newOrderAdminEmailContent } from "@/lib/email";
 
 export async function POST(request: Request) {
   try {
@@ -49,6 +50,35 @@ export async function POST(request: Request) {
       }
     }
     if (!order) throw new Error("CONFLICT");
+// Send admin notification
+const adminEmail = process.env.ADMIN_EMAIL;
+if (adminEmail) {
+  try {
+    const orderWithItems = await prisma.order.findUniqueOrThrow({
+      where: { id: order.id },
+      include: { items: true },
+    });
+    const { html, text } = newOrderAdminEmailContent(order.id, {
+      buyerName: orderWithItems.buyerName,
+      buyerEmail: orderWithItems.buyerEmail,
+      items: orderWithItems.items.map((item) => ({
+        productName: item.productName,
+        quantity: item.quantity,
+        unitPrice: Number(item.unitPrice),
+        deliveryDays: item.deliveryDays,
+      })),
+      subtotal: Number(orderWithItems.subtotal),
+      discount: Number(orderWithItems.discount),
+      total: Number(orderWithItems.total),
+      currency: orderWithItems.currency,
+      requirements: orderWithItems.requirements,
+      createdAt: orderWithItems.createdAt,
+    }, `${process.env.APP_URL}/dashboard/orders/${order.id}`);
+    await sendEmail(adminEmail, `New Order ${order.id}`, html, text);
+  } catch (error) {
+    console.error("[checkout] Failed to send admin notification:", error);
+  }
+}
     return Response.json({ order: { id: order.id, status: order.status, total: order.total.toString(), currency: order.currency } }, { status: 201 });
   } catch (error) { return apiError(error); }
 }
