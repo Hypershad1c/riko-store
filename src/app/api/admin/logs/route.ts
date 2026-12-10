@@ -2,6 +2,7 @@ import { Role } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
+import { attachAuditActors } from "@/lib/audit";
 import { apiError } from "@/lib/http";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -21,9 +22,8 @@ export async function GET(request: Request) {
         ...(action ? { action: { contains: action, mode: "insensitive" as const } } : {}),
         ...((from || to) ? { createdAt: { ...(from ? { gte: new Date(`${from}T00:00:00.000Z`) } : {}), ...(to ? { lte: new Date(`${to}T23:59:59.999Z`) } : {}) } } : {}),
       },
-      include: { user: { select: { email: true, name: true } } },
       orderBy: { createdAt: "desc" }, take: 250,
     });
-    return Response.json({ logs });
+    return Response.json({ logs: await attachAuditActors(logs) });
   } catch (error) { return apiError(error); }
 }

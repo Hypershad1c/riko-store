@@ -372,6 +372,7 @@ const ar = {
     disabledUser: "معطل",
     roleUpdated: "تم تحديث {email} إلى {role}.",
     userDeleted: "تم حذف الحساب {email}.",
+    deletedUserActor: "مستخدم محذوف",
     noUsers: "لم يتم العثور على حسابات.",
     settingsTitle: "إعدادات المتجر",
     settingsDescription: "تغيير اسم المتجر، العملة، والثيم هنا. هذه القيم مخزنة في قاعدة البيانات وتطبق دون إعادة نشر.",

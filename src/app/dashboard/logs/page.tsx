@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { currentUser, hasRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { attachAuditActors } from "@/lib/audit";
 import { AuditLogViewer } from "@/components/dashboard/audit-log-viewer";
 import { getDictionary, getLocale } from "@/i18n/config";
 
@@ -19,17 +20,18 @@ export default async function LogsPage({ searchParams }: { searchParams: Params 
         ...(params.userId ? { userId: params.userId } : {}),
         ...(params.action ? { action: { contains: params.action, mode: "insensitive" as const } } : {}),
         ...((from || to) ? { createdAt: { ...(from ? { gte: new Date(`${from}T00:00:00.000Z`) } : {}), ...(to ? { lte: new Date(`${to}T23:59:59.999Z`) } : {}) } } : {}),
-      }, include: { user: { select: { email: true, name: true } } }, orderBy: { createdAt: "desc" }, take: 250,
+      }, orderBy: { createdAt: "desc" }, take: 250,
     }),
     prisma.user.findMany({ select: { id: true, email: true, name: true }, orderBy: { email: "asc" }, take: 1000 }),
     getLocale(),
   ]);
+  const logsWithActors = await attachAuditActors(logs);
   const t = getDictionary(locale);
   const reversed = logs.length ? await prisma.auditLog.findMany({ where: { action: "seller.action.reverse", entityType: "audit-log", entityId: { in: logs.map((log) => log.id) } }, select: { entityId: true } }) : [];
-  return <AuditLogViewer 
-    logs={logs.map((log) => ({ ...log, createdAt: log.createdAt.toISOString() }))} 
-    users={users} 
-    reversedIds={reversed.map((item) => item.entityId).filter((id): id is string => Boolean(id))} 
+  return <AuditLogViewer
+    logs={logsWithActors.map((log) => ({ ...log, createdAt: log.createdAt.toISOString() }))}
+    users={users}
+    reversedIds={reversed.map((item) => item.entityId).filter((id): id is string => Boolean(id))}
     filters={{ userId: params.userId ?? "", action: params.action ?? "", from: from ?? "", to: to ?? "" }}
     dictionary={t}
     locale={locale}

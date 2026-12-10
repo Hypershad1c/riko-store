@@ -24,3 +24,12 @@ export async function writeAudit(request: Request, input: AuditInput, db: Pick<P
     },
   });
 }
+
+export async function attachAuditActors<T extends { userId: string | null }>(logs: T[]) {
+  const userIds = [...new Set(logs.map((log) => log.userId).filter((id): id is string => Boolean(id)))];
+  const actors = userIds.length
+    ? await prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, email: true, name: true } })
+    : [];
+  const actorsById = new Map(actors.map((actor) => [actor.id, actor]));
+  return logs.map((log) => ({ ...log, user: log.userId ? actorsById.get(log.userId) ?? null : null }));
+}

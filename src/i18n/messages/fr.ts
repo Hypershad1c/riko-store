@@ -372,6 +372,7 @@ const fr = {
     disabledUser: "Désactivé",
     roleUpdated: "Mis à jour {email} vers {role}.",
     userDeleted: "Le compte {email} a été supprimé.",
+    deletedUserActor: "Utilisateur supprimé",
     noUsers: "Aucun compte trouvé.",
     settingsTitle: "Paramètres de la boutique",
     settingsDescription: "Modifiez le nom de la boutique, la devise et le thème ici. Ces valeurs sont stockées en base de données et s'appliquent sans redéploiement.",

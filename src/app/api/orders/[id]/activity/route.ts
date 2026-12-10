@@ -1,5 +1,6 @@
 import { currentUser, hasRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { attachAuditActors } from "@/lib/audit";
 import { Role, OrderStatus } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -51,9 +52,9 @@ export async function GET(
       userId: true,
       role: true,
       createdAt: true,
-      user: { select: { email: true, name: true } },
     },
   });
+  const auditLogsWithActors = await attachAuditActors(auditLogs);
 
   // Fetch order messages
   const messages = await prisma.orderMessage.findMany({
@@ -126,8 +127,8 @@ export async function GET(
   }
 
   // Add audit log events
-  for (const log of auditLogs) {
-    const actorName = log.user?.name || log.user?.email || "System";
+  for (const log of auditLogsWithActors) {
+    const actorName = log.user?.name || log.user?.email || (log.userId ? "Deleted user" : "System");
     
     if (log.action === "order.status.update") {
       events.push({

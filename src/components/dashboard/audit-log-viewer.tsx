@@ -81,7 +81,7 @@ export function AuditLogViewer({ logs, users, reversedIds, filters, dictionary, 
                     <code className="rounded-md bg-primary/10 px-2 py-1 text-xs font-bold text-primary dark:bg-primary/20">{log.action}</code>
                     <span className="text-xs text-muted">{log.entityType}{log.entityId ? " · " + log.entityId : ""}</span>
                   </div>
-                  <p className="mt-2 text-sm font-medium text-ink">{log.user?.name || log.user?.email || t.dashboard.system} <span className="font-normal text-muted">({log.role ?? t.dashboard.anonymous})</span></p>
+                  <p className="mt-2 text-sm font-medium text-ink">{log.user?.name || log.user?.email || (log.userId ? t.dashboard.deletedUserActor : t.dashboard.system)} <span className="font-normal text-muted">({log.role ?? t.dashboard.anonymous})</span></p>
                   <p className="mt-1 text-xs text-muted">{new Date(log.createdAt).toLocaleString()} · IP {log.ipAddress}</p>
                   <p className="mt-1 max-w-3xl truncate text-xs text-muted" title={log.userAgent}>{log.userAgent}</p>
                 </div>

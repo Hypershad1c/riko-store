@@ -372,6 +372,7 @@ const en = {
     disabledUser: "Disabled",
     roleUpdated: "Updated {email} to {role}.",
     userDeleted: "Deleted {email}.",
+    deletedUserActor: "Deleted user",
     noUsers: "No accounts found.",
     settingsTitle: "Store settings",
     settingsDescription: "Change the store name, currency, and theme here. These values are stored in the database and apply without redeployment.",
