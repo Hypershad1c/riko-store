@@ -75,3 +75,7 @@
 
 - [ ] Document and test how to back up and restore store data, including a recovery check in the staging environment.
 
+### 12. Add order email notifications
+
+- [ ] Email `spox618@gmail.com` whenever a customer places an order, with the order details and a direct admin link.
+- [ ] Email each customer whenever their order is updated, with a summary of the change and a link to view the order.
