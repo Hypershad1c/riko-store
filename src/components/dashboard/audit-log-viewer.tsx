@@ -48,7 +48,7 @@ export function AuditLogViewer({ logs, users, reversedIds, filters, dictionary, 
           {t.dashboard.filterByUser}
           <select name="userId" defaultValue={filters.userId} className="mt-1 block w-full input-default">
             <option value="">{t.dashboard.allUsers}</option>
-            {users.map((user) => <option key={user.id} value={user.id}>{user.name ? user.name + " � " : ""}{user.email}</option>)}
+            {users.map((user) => <option key={user.id} value={user.id}>{user.name ? user.name + " · " : ""}{user.email}</option>)}
           </select>
         </label>
         <label className="text-xs font-semibold text-muted">
@@ -79,10 +79,10 @@ export function AuditLogViewer({ logs, users, reversedIds, filters, dictionary, 
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <code className="rounded-md bg-primary/10 px-2 py-1 text-xs font-bold text-primary dark:bg-primary/20">{log.action}</code>
-                    <span className="text-xs text-muted">{log.entityType}{log.entityId ? " � " + log.entityId : ""}</span>
+                    <span className="text-xs text-muted">{log.entityType}{log.entityId ? " · " + log.entityId : ""}</span>
                   </div>
-                  <p className="mt-2 text-sm font-medium text-ink">{log.user?.name || log.user?.email || t.dashboard.system} <span className="font-normal text-muted">(" + (log.role ?? t.dashboard.anonymous) + ")</span></p>
-                  <p className="mt-1 text-xs text-muted">{new Date(log.createdAt).toLocaleString()} � IP {log.ipAddress}</p>
+                  <p className="mt-2 text-sm font-medium text-ink">{log.user?.name || log.user?.email || t.dashboard.system} <span className="font-normal text-muted">({log.role ?? t.dashboard.anonymous})</span></p>
+                  <p className="mt-1 text-xs text-muted">{new Date(log.createdAt).toLocaleString()} · IP {log.ipAddress}</p>
                   <p className="mt-1 max-w-3xl truncate text-xs text-muted" title={log.userAgent}>{log.userAgent}</p>
                 </div>
                 {canReverse ? (

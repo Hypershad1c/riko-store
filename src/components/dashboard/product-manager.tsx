@@ -145,7 +145,7 @@ export function ProductManager({ initialProducts, categories, actorRole, diction
                     )}
                   </div>
                   <p className="mt-1 text-sm text-muted">
-                    {product.category?.name ?? t.common.category} � {Number(product.price).toFixed(2)} {t.dashboard.currency || ""} � {product.deliveryDays} {product.deliveryDays === 1 ? t.common.day : t.common.days}
+                    {product.category?.name ?? t.common.category} · {Number(product.price).toFixed(2)} {t.dashboard.currency || ""} · {product.deliveryDays} {product.deliveryDays === 1 ? t.common.day : t.common.days}
                   </p>
                   <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted">{product.description}</p>
                 </div>
@@ -161,7 +161,7 @@ export function ProductManager({ initialProducts, categories, actorRole, diction
                     </button>
                   ) : (
                     <span className="px-2 py-2 text-xs text-muted">
-                      {t.common.deleted} � {t.dashboard.teamMember} {t.common.can} {t.common.restore.toLowerCase()}
+                      {t.common.deleted} · {t.dashboard.teamMember} {t.common.can} {t.common.restore.toLowerCase()}
                     </span>
                   )
                 ) : (
@@ -278,7 +278,7 @@ export function ProductManager({ initialProducts, categories, actorRole, diction
                   <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple onChange={(event) => void upload(event)} />
                 </label>
               </div>
-              <p className="mt-1 text-xs text-muted">JPG, PNG, WebP, or AVIF � up to 5 MB each � max 8</p>
+              <p className="mt-1 text-xs text-muted">JPG, PNG, WebP, or AVIF · up to 5 MB each · max 8</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {form.images.map((image, index) => (
                   <div key={image.publicId} className="relative">
@@ -299,7 +299,7 @@ export function ProductManager({ initialProducts, categories, actorRole, diction
                       }))}
                       className="absolute -right-2 -top-2 grid size-6 place-items-center rounded-full bg-error text-xs text-white hover:bg-error-hover transition-colors"
                     >
-                      �
+                      ×
                     </button>
                   </div>
                 ))}

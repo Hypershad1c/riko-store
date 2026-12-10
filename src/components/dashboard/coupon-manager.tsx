@@ -95,11 +95,11 @@ export function CouponManager({ initialCoupons, products, categories, dictionary
                   </div>
                   <p className="mt-2 text-sm text-muted">
                     {item.discountType === "PERCENTAGE" ? item.value + "% " + t.dashboard.percent : Number(item.value).toFixed(2) + " " + t.dashboard.amount}
-                    � {item.scope.toLowerCase()} � {item.uses}{item.maxUses ? " / " + item.maxUses : " " + t.common.uses}
+                    · {item.scope.toLowerCase()} · {item.uses}{item.maxUses ? " / " + item.maxUses : " " + t.common.uses}
                   </p>
                   <p className="mt-1 text-xs text-muted">
                     {item.expiresAt ? t.dashboard.expiry + " " + new Date(item.expiresAt).toLocaleString() : t.dashboard.unlimited}
-                    {item.onePerClient ? " � " + t.dashboard.oneUsePerClient : ""}
+                    {item.onePerClient ? " · " + t.dashboard.oneUsePerClient : ""}
                   </p>
                 </div>
                 <div className="flex gap-2">
