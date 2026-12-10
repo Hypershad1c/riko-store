@@ -1,7 +1,7 @@
 ﻿import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { actionLink, sendEmail } from "@/lib/email";
+import { actionLink, sendEmail, verificationEmailContent } from "@/lib/email";
 import { apiError } from "@/lib/http";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { hashToken, randomToken, assertSameOrigin } from "@/lib/security";
@@ -34,11 +34,9 @@ export async function POST(request: Request) {
           expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
         },
       });
-      await sendEmail(
-        existing.email,
-        "Verify your email",
-        `<p>Welcome, ${escapeHtml(existing.name ?? "")}. Verify your email using this link:</p><p><a href="${actionLink("/api/auth/verify-email", token)}">Verify email</a></p>`
-      );
+      const verificationLink = actionLink("/api/auth/verify-email", token);
+      const emailContent = verificationEmailContent(existing.name, verificationLink);
+      await sendEmail(existing.email, "Verify your Riko Store email", emailContent.html, emailContent.text);
       return Response.json({ message: "Account exists but is not verified. A new verification email has been sent." }, { status: 200 });
     }
 
@@ -74,18 +72,12 @@ export async function POST(request: Request) {
       after: { email: user.email },
     });
 
-    await sendEmail(
-      user.email,
-      "Verify your email",
-      `<p>Welcome, ${escapeHtml(user.name ?? "")}. Verify your email using this link:</p><p><a href="${actionLink("/api/auth/verify-email", token)}">Verify email</a></p>`
-    );
+    const verificationLink = actionLink("/api/auth/verify-email", token);
+    const emailContent = verificationEmailContent(user.name, verificationLink);
+    await sendEmail(user.email, "Verify your Riko Store email", emailContent.html, emailContent.text);
 
     return Response.json({ message: "Account created. Check your email for a verification link." }, { status: 201 });
   } catch (error) {
     return apiError(error);
   }
-}
-
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"'"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 }
