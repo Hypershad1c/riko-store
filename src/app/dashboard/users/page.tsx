@@ -16,8 +16,8 @@ export default async function UsersPage() {
   const t = getDictionary(locale);
   return <UserManager 
     initial={users.map((user) => ({ ...user, status: user.disabledAt ? "DISABLED" : user.emailVerifiedAt ? "ACTIVE" : "UNVERIFIED", createdAt: user.createdAt.toISOString() }))} 
+    actorId={actor.id}
     actorRole={actor.role} 
     dictionary={t} 
-    locale={locale}
   />;
 }
