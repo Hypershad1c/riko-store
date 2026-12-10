@@ -137,8 +137,11 @@ const en = {
     linkExpired: "Verification link expired or invalid.",
     checkEmail: "Email verified!",
     createNewAccount: "Create a new account",
-    useVerificationLink: "Use the link in your email to verify.",
-    goToSignIn: "Go to sign in"
+    useVerificationLink: "Your email address is verified. You can sign in now.",
+    goToSignIn: "Go to sign in",
+    confirmEmailTitle: "Confirm your email",
+    confirmEmailPrompt: "Confirm this email address to activate your account.",
+    confirmEmailButton: "Verify email"
   },
   servicePage: {
     price: "Price",

@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       await sendEmail(
         existing.email,
         "Verify your email",
-        `<p>Welcome, ${escapeHtml(existing.name ?? "")}. Verify your email using this link:</p><p><a href="${actionLink("/verify-email", token)}">Verify email</a></p>`
+        `<p>Welcome, ${escapeHtml(existing.name ?? "")}. Verify your email using this link:</p><p><a href="${actionLink("/api/auth/verify-email", token)}">Verify email</a></p>`
       );
       return Response.json({ message: "Account exists but is not verified. A new verification email has been sent." }, { status: 200 });
     }
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     await sendEmail(
       user.email,
       "Verify your email",
-      `<p>Welcome, ${escapeHtml(user.name ?? "")}. Verify your email using this link:</p><p><a href="${actionLink("/verify-email", token)}">Verify email</a></p>`
+      `<p>Welcome, ${escapeHtml(user.name ?? "")}. Verify your email using this link:</p><p><a href="${actionLink("/api/auth/verify-email", token)}">Verify email</a></p>`
     );
 
     return Response.json({ message: "Account created. Check your email for a verification link." }, { status: 201 });

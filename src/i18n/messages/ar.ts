@@ -137,8 +137,11 @@ const ar = {
     linkExpired: "رابط التحقق منتهي أو غير صالح.",
     checkEmail: "تم توثيق البريد الإلكتروني!",
     createNewAccount: "إنشاء حساب جديد",
-    useVerificationLink: "استخدم الرابط في رسالة البريد الإلكتروني للتحقق من البريد.",
-    goToSignIn: "الذهاب إلى تسجيل الدخول"
+    useVerificationLink: "تم توثيق بريدك الإلكتروني. يمكنك تسجيل الدخول الآن.",
+    goToSignIn: "الذهاب إلى تسجيل الدخول",
+    confirmEmailTitle: "أكد بريدك الإلكتروني",
+    confirmEmailPrompt: "أكد عنوان البريد الإلكتروني لتفعيل حسابك.",
+    confirmEmailButton: "تأكيد البريد الإلكتروني"
   },
   servicePage: {
     price: "السعر",
