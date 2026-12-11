@@ -71,11 +71,57 @@
 
 - [x] Add a safe way to test order emails and customer notifications and show delivery failures clearly.
 
-### 11. Verify backups and restoration
+### 11. Verify backups and restoration (DONE)
 
-- [ ] Document and test how to back up and restore store data, including a recovery check in the staging environment.
+- [x] Document and test how to back up and restore store data, including a recovery check in the staging environment.
 
-### 12. Add order email notifications
+### 12. Add order email notifications (DONE)
 
-- [ ] Email `spox618@gmail.com` whenever a customer places an order, with the order details and a direct admin link.
-- [ ] Email each customer whenever their order is updated, with a summary of the change and a link to view the order.
+- [x] Email `spox618@gmail.com` whenever a customer places an order, with the order details and a direct admin link.
+- [x] Email each customer whenever their order is updated, with a summary of the change and a link to view the order.
+
+### 13. Plan and build a cross-platform PWA
+
+**Architecture:** Extend the existing Next.js App Router storefront as one responsive PWA for Android and iOS, rather than maintaining separate mobile codebases. Add a web app manifest and a maintained Next.js-compatible service worker. Cache the app shell and public static assets with an offline fallback; keep authentication, sessions, cart, checkout, payment, and private order APIs network-only. Use Web Push for supported installed PWAs, with email or in-app notifications as a fallback.
+
+- [ ] Add the web app manifest, app icons (including maskable icons), theme/background colors, standalone display mode, start URL, and scope.
+- [ ] Add a service worker with versioned asset caching, an offline page, and a clear update/reload flow.
+- [ ] Add iOS/iPadOS support: Apple touch icons, standalone metadata, safe-area layouts, and instructions to install through Safari’s Add to Home Screen flow.
+- [ ] Add Android support: verify Chrome installability, the browser install prompt, standalone launch, and app shortcuts if useful.
+- [ ] If push notifications are enabled, add secure Web Push subscriptions and delivery with server-side VAPID keys. Support Android and eligible iOS/iPadOS Home Screen installations (iOS/iPadOS 16.4+), and provide a graceful fallback where push is unavailable or declined.
+- [ ] Test installation, launches, updates, deep links, offline behavior, and notification permissions on real iOS Safari and Android Chrome devices.
+
+### 14. Add verified-purchase reviews
+
+- [ ] Ask customers for a review after a matching order is completed or delivered.
+- [ ] Allow reviews only for products in the customer’s completed orders, label them as verified purchases, and prevent duplicate reviews for the same order.
+- [ ] Add an admin moderation queue to approve, reject, or hide reviews; show only approved reviews publicly.
+- [ ] Test purchase eligibility, duplicate prevention, moderation permissions, and review visibility.
+
+### 15. Add opted-in abandoned-cart reminders
+
+- [ ] Send reminders only to customers who have opted in to marketing emails.
+- [ ] Add a configurable delay and a secure link that restores the customer’s cart without exposing payment details.
+- [ ] Stop reminders after purchase or opt-out, provide an unsubscribe path, and cap reminder frequency.
+- [ ] Test consent, unsubscribe, purchase suppression, and resume-checkout behavior.
+
+### 16. Add an order support inbox
+
+- [ ] Let customers start and continue support conversations from their order pages.
+- [ ] Add an admin/seller inbox linked to each order, with unread indicators and read/unread state.
+- [ ] Enforce customer order ownership and staff permissions for every conversation and reply.
+- [ ] Test message delivery, access control, unread counts, and conversation history.
+
+### 17. Add sales insights
+
+- [ ] Track privacy-conscious funnel events from product discovery through cart, checkout, and completed order.
+- [ ] Show conversion, repeat customers, top products, and checkout drop-off stages for a selectable date range.
+- [ ] Define each metric clearly and keep sales totals separated by currency.
+- [ ] Test metric calculations, date filters, permissions, and currency handling.
+
+### 18. Add PWA push notifications
+
+- [ ] Notify admins about new orders and unread support messages, and notify customers about order updates and support replies.
+- [ ] Add per-user opt-in and opt-out controls, store push subscriptions securely, and keep VAPID keys server-side.
+- [ ] Support Android Chrome and eligible installed iOS/iPadOS PWAs; fall back to email or in-app notices where push is unavailable or declined.
+- [ ] Test notification permissions, delivery, unsubscribe, stale subscriptions, and deep links on real iOS and Android devices.
