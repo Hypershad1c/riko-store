@@ -114,10 +114,10 @@
 
 ### 17. Add sales insights
 
-- [ ] Track privacy-conscious funnel events from product discovery through cart, checkout, and completed order.
-- [ ] Show conversion, repeat customers, top products, and checkout drop-off stages for a selectable date range.
-- [ ] Define each metric clearly and keep sales totals separated by currency.
-- [ ] Test metric calculations, date filters, permissions, and currency handling.
+- [x] Track privacy-conscious funnel events from product discovery through cart, checkout, and completed order.
+- [x] Show conversion, repeat customers, top products, and checkout drop-off stages for a selectable date range.
+- [x] Define each metric clearly and keep sales totals separated by currency.
+- [x] Test metric calculations, date filters, permissions, and currency handling.
 
 ### 18. Add PWA push notifications (DONE)
 
