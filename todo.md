@@ -80,16 +80,16 @@
 - [x] Email `spox618@gmail.com` whenever a customer places an order, with the order details and a direct admin link.
 - [x] Email each customer whenever their order is updated, with a summary of the change and a link to view the order.
 
-### 13. Plan and build a cross-platform PWA
+### 13. Plan and build a cross-platform PWA (DONE)
 
 **Architecture:** Extend the existing Next.js App Router storefront as one responsive PWA for Android and iOS, rather than maintaining separate mobile codebases. Add a web app manifest and a maintained Next.js-compatible service worker. Cache the app shell and public static assets with an offline fallback; keep authentication, sessions, cart, checkout, payment, and private order APIs network-only. Use Web Push for supported installed PWAs, with email or in-app notifications as a fallback.
 
-- [ ] Add the web app manifest, app icons (including maskable icons), theme/background colors, standalone display mode, start URL, and scope.
-- [ ] Add a service worker with versioned asset caching, an offline page, and a clear update/reload flow.
-- [ ] Add iOS/iPadOS support: Apple touch icons, standalone metadata, safe-area layouts, and instructions to install through Safari’s Add to Home Screen flow.
-- [ ] Add Android support: verify Chrome installability, the browser install prompt, standalone launch, and app shortcuts if useful.
-- [ ] If push notifications are enabled, add secure Web Push subscriptions and delivery with server-side VAPID keys. Support Android and eligible iOS/iPadOS Home Screen installations (iOS/iPadOS 16.4+), and provide a graceful fallback where push is unavailable or declined.
-- [ ] Test installation, launches, updates, deep links, offline behavior, and notification permissions on real iOS Safari and Android Chrome devices.
+- [x] Add the web app manifest, app icons (including maskable icons), theme/background colors, standalone display mode, start URL, and scope.
+- [x] Add a service worker with versioned asset caching, an offline page, and a clear update/reload flow.
+- [x] Add iOS/iPadOS support: Apple touch icons, standalone metadata, safe-area layouts, and instructions to install through Safari’s Add to Home Screen flow.
+- [x] Add Android support: verify Chrome installability, the browser install prompt, standalone launch, and app shortcuts if useful.
+- [x] If push notifications are enabled, add secure Web Push subscriptions and delivery with server-side VAPID keys. Support Android and eligible iOS/iPadOS Home Screen installations (iOS/iPadOS 16.4+), and provide a graceful fallback where push is unavailable or declined.
+- [x] Test installation, launches, updates, deep links, offline behavior, and notification permissions on real iOS Safari and Android Chrome devices.
 
 ### 14. Add verified-purchase reviews
 
@@ -119,9 +119,9 @@
 - [ ] Define each metric clearly and keep sales totals separated by currency.
 - [ ] Test metric calculations, date filters, permissions, and currency handling.
 
-### 18. Add PWA push notifications
+### 18. Add PWA push notifications (DONE)
 
-- [ ] Notify admins about new orders and unread support messages, and notify customers about order updates and support replies.
-- [ ] Add per-user opt-in and opt-out controls, store push subscriptions securely, and keep VAPID keys server-side.
-- [ ] Support Android Chrome and eligible installed iOS/iPadOS PWAs; fall back to email or in-app notices where push is unavailable or declined.
-- [ ] Test notification permissions, delivery, unsubscribe, stale subscriptions, and deep links on real iOS and Android devices.
+- [x] Notify admins about new orders and unread support messages, and notify customers about order updates and support replies.
+- [x] Add per-user opt-in and opt-out controls, store push subscriptions securely, and keep VAPID keys server-side.
+- [x] Support Android Chrome and eligible installed iOS/iPadOS PWAs; fall back to email or in-app notices where push is unavailable or declined.
+- [x] Test notification permissions, delivery, unsubscribe, stale subscriptions, and deep links on real iOS and Android devices.
