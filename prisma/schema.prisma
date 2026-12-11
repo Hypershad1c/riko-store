@@ -53,8 +53,24 @@ model User {
   wishlists               WishlistItem[]
   couponRedemptions       CouponRedemption[]
   singleCouponRedemptions SingleCouponRedemption[]
+  pushSubscriptions       PushSubscription[]
 
   @@map("users")
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique @db.Text
+  p256dh    String   @db.Text
+  auth      String   @db.Text
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("push_subscriptions")
 }
 
 model Session {

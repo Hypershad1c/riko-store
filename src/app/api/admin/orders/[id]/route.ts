@@ -7,6 +7,7 @@ import { assertSameOrigin } from "@/lib/security";
 import { writeAudit } from "@/lib/audit";
 import { sendEmail } from "@/lib/email";
 import { orderUpdateCustomerEmailContent } from "@/lib/email";
+import { orderUpdatedNotice, sendPushToUsers } from "@/lib/push";
 
 const schema = z.object({ status: z.nativeEnum(OrderStatus).refine((s) => s !== OrderStatus.CANCELLED, "Staff cannot cancel client orders." ).optional(), paid: z.boolean().optional() }).refine((v) => v.status !== undefined || v.paid !== undefined, "Choose a status or payment update.");
 const label = (value: string) => value.toLowerCase().replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
@@ -29,6 +30,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       if (input.paid !== undefined && input.paid !== current.paid) await writeAudit(request, { userId: actor.id, role: actor.role, action: "order.payment.update", entityType: "order", entityId: id, before: { paid: current.paid }, after: { paid: updated.paid } }, tx);
       return updated;
     });
+    const statusChanged = input.status !== undefined && input.status !== current.status;
+    const paidChanged = input.paid !== undefined && input.paid !== current.paid;
+    if (current.buyerId && (statusChanged || paidChanged)) {
+      try {
+        await sendPushToUsers([current.buyerId], orderUpdatedNotice(id, { statusChanged, paidChanged, paid: next.paid }));
+      } catch (error) {
+        console.error("Order update push notification could not be sent", error);
+      }
+    }
     let emailSent = false;
     if (input.status && input.status !== current.status) {
       try {

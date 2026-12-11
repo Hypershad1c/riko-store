@@ -6,6 +6,7 @@ import { writeAudit } from "@/lib/audit";
 import { apiError } from "@/lib/http";
 import { assertSameOrigin } from "@/lib/security";
 import { sendEmail, newOrderAdminEmailContent } from "@/lib/email";
+import { orderCreatedNotice, sendPushToUsers, staffUserIds } from "@/lib/push";
 
 export async function POST(request: Request) {
   try {
@@ -50,6 +51,11 @@ export async function POST(request: Request) {
       }
     }
     if (!order) throw new Error("CONFLICT");
+    try {
+      await sendPushToUsers(await staffUserIds(), orderCreatedNotice(order.id));
+    } catch (error) {
+      console.error("[checkout] Failed to send staff push notification:", error);
+    }
 // Send admin notification
 const adminEmail = process.env.ADMIN_EMAIL;
 if (adminEmail) {

@@ -758,6 +758,25 @@ const en = {
     deleteAccount: "Delete account",
     confirmDelete: "This action is irreversible. Type your email to confirm."
   },
+  pwa: {
+    title: "Install & notifications",
+    description: "Install Riko Store for a faster, app-like experience on your device.",
+    install: "Install Riko Store",
+    installed: "Riko Store is installed on this device.",
+    iosHint: "On iPhone or iPad, tap Share in Safari, then choose Add to Home Screen. Push notifications require iOS/iPadOS 16.4 or later and the Home Screen app.",
+    androidHint: "On Android, use your browser menu and choose Install app or Add to Home screen.",
+    notifications: "Push notifications",
+    customerHint: "Get order status updates and a notification when the store team replies to your order message.",
+    staffHint: "Get notified about new orders and customer messages on orders you manage.",
+    enable: "Enable notifications",
+    disable: "Turn off on this device",
+    enabled: "Notifications are enabled on this device.",
+    unsupported: "This browser does not support Web Push. Try a current version of Safari, Chrome, or Edge.",
+    notConfigured: "Push notifications are not configured by the store yet.",
+    permissionDenied: "Notifications were not allowed. Change this in your browser or device settings to enable them.",
+    genericError: "Could not update notification settings. Please try again.",
+    working: "Updating..."
+  },
   i18n: {
     en: "English",
     fr: "Français",

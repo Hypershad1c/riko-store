@@ -758,6 +758,25 @@ const fr = {
     deleteAccount: "Supprimer le compte",
     confirmDelete: "Cette action est irréversible. Tapez votre e-mail pour confirmer."
   },
+  pwa: {
+    title: "Installation et notifications",
+    description: "Installez Riko Store pour une expérience plus rapide, semblable à une application.",
+    install: "Installer Riko Store",
+    installed: "Riko Store est installé sur cet appareil.",
+    iosHint: "Sur iPhone ou iPad, touchez Partager dans Safari, puis Sur l’écran d’accueil. Les notifications push nécessitent iOS/iPadOS 16.4 ou ultérieur et l’application installée.",
+    androidHint: "Sur Android, ouvrez le menu du navigateur et choisissez Installer l’application ou Ajouter à l’écran d’accueil.",
+    notifications: "Notifications push",
+    customerHint: "Recevez les mises à jour du statut de commande et une notification lorsque l’équipe répond à votre message.",
+    staffHint: "Recevez une notification pour les nouvelles commandes et les messages des clients concernant vos commandes.",
+    enable: "Activer les notifications",
+    disable: "Désactiver sur cet appareil",
+    enabled: "Les notifications sont activées sur cet appareil.",
+    unsupported: "Ce navigateur ne prend pas en charge les notifications Web Push. Essayez une version récente de Safari, Chrome ou Edge.",
+    notConfigured: "Les notifications push ne sont pas encore configurées par le magasin.",
+    permissionDenied: "Les notifications n’ont pas été autorisées. Modifiez ce réglage dans le navigateur ou les paramètres de l’appareil.",
+    genericError: "Impossible de modifier les paramètres de notification. Réessayez.",
+    working: "Mise à jour…"
+  },
   i18n: {
     en: "English",
     fr: "Français",
