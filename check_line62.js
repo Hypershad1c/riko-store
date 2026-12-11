@@ -1,0 +1,11 @@
+const fs=require('fs');
+let c=fs.readFileSync('src/lib/email.ts','utf8');
+let lines = c.split('\n');
+console.log('Line 62:', lines[61]);
+console.log('Line 63:', lines[62]);
+console.log('Line 64:', lines[63]);
+console.log('Line 65:', lines[64]);
+console.log('Line 66:', lines[65]);
+console.log('Line 170:', lines[169]);
+console.log('Line 171:', lines[170]);
+console.log('Line 172:', lines[171]);

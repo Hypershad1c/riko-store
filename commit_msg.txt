@@ -1,0 +1,1 @@
+Switch email from Brevo to Gmail SMTP - noreplyrikostore@gmail.com  
