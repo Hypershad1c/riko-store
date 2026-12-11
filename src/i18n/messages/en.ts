@@ -775,7 +775,14 @@ const en = {
     notConfigured: "Push notifications are not configured by the store yet.",
     permissionDenied: "Notifications were not allowed. Change this in your browser or device settings to enable them.",
     genericError: "Could not update notification settings. Please try again.",
-    working: "Updating..."
+    working: "Updating...",
+    bannerTitle: "Install Riko Store",
+    bannerDescription: "Add it to your Home Screen for quicker access.",
+    bannerInstall: "Install",
+    bannerHowTo: "How to install",
+    bannerDismiss: "Not now",
+    bannerIosSteps: "Open this page in Safari, tap Share, then choose Add to Home Screen.",
+    bannerAndroidSteps: "Open the browser menu and choose Install app or Add to Home screen."
   },
   i18n: {
     en: "English",

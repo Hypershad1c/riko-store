@@ -775,7 +775,14 @@ const fr = {
     notConfigured: "Les notifications push ne sont pas encore configurées par le magasin.",
     permissionDenied: "Les notifications n’ont pas été autorisées. Modifiez ce réglage dans le navigateur ou les paramètres de l’appareil.",
     genericError: "Impossible de modifier les paramètres de notification. Réessayez.",
-    working: "Mise à jour…"
+    working: "Mise à jour…",
+    bannerTitle: "Installer Riko Store",
+    bannerDescription: "Ajoutez-le à votre écran d’accueil pour y accéder plus vite.",
+    bannerInstall: "Installer",
+    bannerHowTo: "Comment installer",
+    bannerDismiss: "Plus tard",
+    bannerIosSteps: "Ouvrez cette page dans Safari, touchez Partager, puis Sur l’écran d’accueil.",
+    bannerAndroidSteps: "Ouvrez le menu du navigateur et choisissez Installer l’application ou Ajouter à l’écran d’accueil."
   },
   i18n: {
     en: "English",

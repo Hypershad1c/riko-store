@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { getStoreSettings, themeStyle } from '@/lib/settings';
 import { CartProvider } from '@/components/cart-provider';
 import { ServiceWorkerRegistration } from '@/components/service-worker-registration';
-import { getDirection, getLocale } from '@/i18n/config';
+import { PwaInstallBanner } from '@/components/pwa-install-banner';
+import { getDirection, getDictionary, getLocale } from '@/i18n/config';
 import { Space_Grotesk } from 'next/font/google';
 import { ThemeScript } from '@/app/theme-script';
 import './globals.css';
@@ -41,7 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <head>
         <ThemeScript />
       </head>
-      <body className='min-h-full'><CartProvider><ServiceWorkerRegistration />{children}</CartProvider></body>
+      <body className='min-h-full'><CartProvider><ServiceWorkerRegistration /><PwaInstallBanner copy={getDictionary(locale).pwa} />{children}</CartProvider></body>
     </html>
   );
 }
