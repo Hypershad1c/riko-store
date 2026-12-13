@@ -34,9 +34,22 @@ export async function StoreHeader({ storeName }: { storeName: string }) {
         <div className='store-header-actions'>
           <LanguageSwitcher locale={locale} />
           <ThemeToggle />
-          <Link href={accountHref} className='store-account-link'>
-            {user ? hasRole(user, Role.SELLER) ? t.dashboard.overview : t.common.account : t.common.signIn}
-          </Link>
+          {user ? (
+            <div className='store-account-dropdown relative'>
+              <Link href={accountHref} className='store-account-link'>
+                {hasRole(user, Role.SELLER) ? t.dashboard.overview : t.common.account}
+              </Link>
+              <form action="/api/auth/logout" method="POST">
+                <button type="submit" className='store-signout-link'>
+                  {t.common.signOut}
+                </button>
+              </form>
+            </div>
+          ) : (
+            <Link href={accountHref} className='store-account-link'>
+              {t.common.signIn}
+            </Link>
+          )}
           <Link href='/cart' className='store-cart-link' aria-label={t.storefront.bag}>
             <svg className='size-5' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='1.8' aria-hidden='true'><path d='M5 8h14l1 13H4L5 8Z' /><path d='M9 9V6a3 3 0 0 1 6 0v3' /></svg>
             <span className='store-cart-label'>{t.storefront.bag}</span><CartCount />
