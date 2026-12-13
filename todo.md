@@ -93,10 +93,10 @@
 
 ### 14. Add verified-purchase reviews
 
-- [ ] Ask customers for a review after a matching order is completed or delivered.
-- [ ] Allow reviews only for products in the customer’s completed orders, label them as verified purchases, and prevent duplicate reviews for the same order.
-- [ ] Add an admin moderation queue to approve, reject, or hide reviews; show only approved reviews publicly.
-- [ ] Test purchase eligibility, duplicate prevention, moderation permissions, and review visibility.
+- [x] Ask customers for a review after a matching order is completed or delivered.
+- [x] Allow reviews only for products in the customer's completed orders, label them as verified purchases, and prevent duplicate reviews for the same order.
+- [x] Add an admin moderation queue to approve, reject, or hide reviews; show only approved reviews publicly.
+- [x] Test purchase eligibility, duplicate prevention, moderation permissions, and review visibility.
 
 ### 15. Add opted-in abandoned-cart reminders
 
