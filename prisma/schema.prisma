@@ -324,6 +324,13 @@ model DeliveredFile {
   @@map("delivered_files")
 }
 
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  HIDDEN
+}
+
 model OrderMessage {
   id        String   @id @default(cuid())
   orderId   String
@@ -344,6 +351,7 @@ model Review {
   rating      Int
   body        String?
   createdAt   DateTime  @default(now())
+  status      ReviewStatus @default(PENDING)
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
